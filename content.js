@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
         "address": "重庆工商大学茶园校区 13栋楼下",
         "addressNote": "📮 到达后短信联系 {phone} 即可，也可以直接放在阿姨那里，跟阿姨说会有人来取。",
         "stringStockTitle": "库存提示",
-        "stringStockText": "球线颜色以各型号标注为准，现货会不定期补货与更新，请留意网站信息。",
+        "stringStockText": "球线现货会不定期补货与更新，请留意网站信息。",
         "gripNoticeTitle": "请特别注意",
         "gripNoticeText": "手胶默认不给您缠，在您取拍的时候将新手胶直接给您；需要给您缠好的话，请在备注中说明哦。",
         "paymentNote": "付款方式：取拍时当面结清。",
@@ -60,7 +60,7 @@ window.SITE_CONFIG = {
         "strings": [
             {
                 "key": "vbs66n",
-                "name": "胜利 VBS66N（白色）",
+                "name": "胜利 VBS66N",
                 "price": 28,
                 "desc": "",
                 "tip": "VBS66N 推荐您拉 26 磅及以上，体验更佳哦！",
@@ -73,7 +73,7 @@ window.SITE_CONFIG = {
             },
             {
                 "key": "xb63",
-                "name": "YONEX XB63（白色）",
+                "name": "YONEX XB63",
                 "price": 50,
                 "desc": "",
                 "tip": "线皇无需多言",
@@ -83,7 +83,7 @@ window.SITE_CONFIG = {
             },
             {
                 "key": "bg80",
-                "name": "YONEX BG80（白色）",
+                "name": "YONEX BG80",
                 "price": 38,
                 "desc": "",
                 "tip": "极致硬弹，暴力进攻",
@@ -92,8 +92,18 @@ window.SITE_CONFIG = {
                 "recommended": false
             },
             {
+                "key": "bg80power",
+                "name": "YONEX BG80 POWER",
+                "price": 45,
+                "desc": "",
+                "tip": "",
+                "badges": [],
+                "featured": false,
+                "recommended": false
+            },
+            {
                 "key": "liningN65",
-                "name": "李宁 N65（白色）",
+                "name": "李宁 N65",
                 "price": 36,
                 "desc": "",
                 "tip": "",
@@ -103,7 +113,7 @@ window.SITE_CONFIG = {
             },
             {
                 "key": "liningNo1",
-                "name": "李宁一号线（黄色）",
+                "name": "李宁一号线",
                 "price": 33,
                 "desc": "",
                 "tip": "弹性好，比较容易掉磅，推荐高磅27及以上",
@@ -113,7 +123,7 @@ window.SITE_CONFIG = {
             },
             {
                 "key": "ex63",
-                "name": "卡琳 EX63（淡紫色百搭）",
+                "name": "卡琳 EX63",
                 "price": 18,
                 "desc": "",
                 "tip": "63线径弹性好，炫音，高性价比",
@@ -122,18 +132,8 @@ window.SITE_CONFIG = {
                 "recommended": false
             },
             {
-                "key": "raiming65",
-                "name": "高神雷鸣65（红色）",
-                "price": 30,
-                "desc": "",
-                "tip": "",
-                "badges": [],
-                "featured": false,
-                "recommended": false
-            },
-            {
                 "key": "ion63",
-                "name": "杜力臣 ION63（霓虹粉色）",
+                "name": "杜力臣 ION63",
                 "price": 35,
                 "desc": "",
                 "tip": "63线径，日产球线硬弹，炫音",
@@ -143,7 +143,7 @@ window.SITE_CONFIG = {
             },
             {
                 "key": "js63",
-                "name": "熏风 JS63（白色）",
+                "name": "熏风 JS63",
                 "price": 24,
                 "desc": "",
                 "tip": "",

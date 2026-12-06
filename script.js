@@ -19,9 +19,15 @@
     const WEB3FORMS_ACCESS_KEY = (SITE_CONFIG.integrations && SITE_CONFIG.integrations.web3formsKey) || '1b796361-dea0-4063-8009-8dafc14ed7f6';
     const LABOR_PRICE = toNumber(PRICING.labor, 20);
     const STRING_OPTIONS = indexByKey(PRICING.strings, [
-        { key: 'vbs66n', name: '胜利 VBS66N（白色）', price: 28 },
-        { key: 'bg80', name: 'YONEX BG80（白色）', price: 38 },
-        { key: 'ex63', name: '卡琳 EX63（淡紫色百搭）', price: 18 },
+        {"key":"vbs66n","name":"胜利 VBS66N","price":28},
+        {"key":"xb63","name":"YONEX XB63","price":50},
+        {"key":"bg80","name":"YONEX BG80","price":38},
+        {"key":"bg80power","name":"YONEX BG80 POWER","price":45},
+        {"key":"liningN65","name":"李宁 N65","price":36},
+        {"key":"liningNo1","name":"李宁一号线","price":33},
+        {"key":"ex63","name":"卡琳 EX63","price":18},
+        {"key":"ion63","name":"杜力臣 ION63","price":35},
+        {"key":"js63","name":"熏风 JS63","price":24}
     ]);
     const GROMMET_OPTIONS = indexByKey(PRICING.grommets, [
         { key: 'none', name: '不需要更换', price: 0 },
