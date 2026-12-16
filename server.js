@@ -487,12 +487,23 @@ load();</script></body></html>`);
 
 app.get('/api/admin/customers',requireAdmin,(req,res)=>res.json({customers:[...customerAccounts.values()].map(a=>({username:a.username,name:a.name,phone:a.phone,created:a.created}))}));
 app.delete('/api/admin/customers/:id',requireAdmin,(req,res)=>{customerAccounts.delete(req.params.id);saveCustomerData();res.json({ok:true});});
+
+app.post('/api/admin/customers/:id/reset-password',requireAdmin,(req,res)=>{
+ const a=customerAccounts.get(req.params.id); const pw=String(req.body?.password||'');
+ if(!a)return res.status(404).json({error:'顾客不存在'});
+ if(pw.length<6)return res.status(400).json({error:'新密码至少6位'});
+ a.salt=crypto.randomBytes(8).toString('hex');
+ a.hash=crypto.createHash('sha256').update(a.salt+pw).digest('hex');
+ saveCustomerData(); res.json({ok:true});
+});
+
 app.get('/admin/customers',requireAdmin,(req,res)=>{
  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>顾客信息</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.c{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:8px 12px}</style></head><body><h1>顾客信息</h1><div id="app">加载中…</div><script>
 const esc=s=>String(s).replace(/</g,'&lt;');
 async function load(){const d=await(await fetch('/api/admin/customers')).json();
-document.getElementById('app').innerHTML=d.customers.length?d.customers.map(c=>'<div class="c">账号：'+esc(c.username)+'<br>姓名：'+esc(c.name)+'<br>手机号：'+esc(c.phone)+'<br>注册时间：'+new Date(c.created).toLocaleString('zh-CN')+'<br><button onclick="del(\\''+c.username+'\\')">删除顾客</button></div>').join(''):'暂无注册顾客';}
+document.getElementById('app').innerHTML=d.customers.length?d.customers.map(c=>'<div class="c">账号：'+esc(c.username)+'<br>姓名：'+esc(c.name)+'<br>手机号：'+esc(c.phone)+'<br>注册时间：'+new Date(c.created).toLocaleString('zh-CN')+'<br><button onclick="del(\\''+c.username+'\\')">删除顾客</button> <button style="background:#e879f9" onclick="resetPw('"+c.username+"')">重置密码</button></div>').join(''):'暂无注册顾客';}
 async function del(id){if(!confirm('确定删除这个顾客吗？'))return;await fetch('/api/admin/customers/'+encodeURIComponent(id),{method:'DELETE'});load();}
+async function resetPw(id){const pw=prompt('给这个顾客设置新密码（至少6位）：');if(!pw)return;const r=await fetch('/api/admin/customers/'+encodeURIComponent(id)+'/reset-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});alert(r.ok?'密码已重置，告诉顾客新密码即可。':'重置失败');}
 load();</script></body></html>`);
 });
 
