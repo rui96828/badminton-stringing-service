@@ -2119,3 +2119,11 @@ body,.info-card,.form-section{color:#f1f5ff}
 .racket-card .choice-card,.racket-card .radio-option,.racket-card .option-label{background:rgba(15,23,42,.75)!important;border:1.5px solid rgba(103,232,249,.45)!important;color:#f1f5ff!important}
 .racket-card .choice-card:has(input:checked){border-color:#e879f9!important;box-shadow:0 0 16px rgba(232,121,249,.65)}
 .racket-card .tension-tip,.racket-card .tip-box{background:rgba(6,78,59,.55)!important;color:#d1fae5!important;border-color:rgba(52,211,153,.5)!important}
+
+/* 全站字体对比度修复 */
+.info-card,.info-card p,.info-card li,.info-card td,.info-card th,.info-card span,.info-card strong,
+.form-section p,.form-section li,.form-section span,.form-section strong,.address-box p,.address-box span{color:#f1f5ff!important}
+.price-table th{background:rgba(76,29,149,.85)!important;color:#fff!important}
+.price-table td{background:transparent!important}
+.fraud-warning,.fraud-warning p,.fraud-warning strong,.contact-notice,.contact-notice p{color:#ffe4e6!important}
+.required{color:#fb7185!important}
