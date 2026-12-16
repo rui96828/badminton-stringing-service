@@ -2017,3 +2017,12 @@ body.modal-open {
 
 #stringModal .string-badges{grid-column:2;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start}
 @media (max-width:600px){.stock-badge{font-size:13px;padding:4px 10px}}
+
+/* 选线弹窗卡片排版修复 */
+#stringModal .choice-card{position:relative;padding:14px 16px;min-height:0}
+#stringModal .choice-card.featured-string{padding-right:16px}
+#stringModal .choice-card.recommended::after{content:none}
+#stringModal .choice-card>span{display:grid;gap:4px;min-width:0}
+#stringModal .string-badges{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:2px}
+#stringModal .string-badges b{white-space:nowrap}
+@media (max-width:600px){#stringModal .choice-card{padding:12px 14px}}
