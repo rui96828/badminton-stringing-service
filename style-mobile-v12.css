@@ -2128,3 +2128,10 @@ body,.info-card,.form-section{color:#f1f5ff}
 .fraud-warning,.fraud-warning p,.fraud-warning strong,.contact-notice,.contact-notice p{color:#ffe4e6!important}
 .required{color:#fb7185!important}
 #stringModal .string-options{padding-top:30dvh}
+
+/* 点击迸发品牌字标 */
+.brand-burst{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);padding:5px 10px;border-radius:999px;font-weight:900;font-style:italic;letter-spacing:.5px;font-size:15px;color:#fff;white-space:nowrap;animation:brandBurst 1s cubic-bezier(.16,.84,.44,1) forwards}
+.brand-burst.yonex{background:linear-gradient(90deg,#0047bb,#00a3e0);box-shadow:0 0 18px rgba(0,163,224,.85)}
+.brand-burst.victor{background:linear-gradient(90deg,#111,#e60012);box-shadow:0 0 18px rgba(230,0,18,.8)}
+.brand-burst.lining{background:linear-gradient(90deg,#c8102e,#ff6b35);box-shadow:0 0 18px rgba(255,107,53,.85)}
+@keyframes brandBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.55) rotate(0deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot))}}

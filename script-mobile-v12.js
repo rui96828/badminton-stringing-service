@@ -999,8 +999,17 @@
             if (now - lastFire < 150) return;
             lastFire = now;
             addRipple(e.clientX, e.clientY);
-            addFeathers(e.clientX, e.clientY);
-            addStars(e.clientX, e.clientY);
+            [['YONEX','yonex'],['VICTOR','victor'],['李宁 LI-NING','lining']].forEach(function(b,i){
+                var el=document.createElement('span');
+                el.className='brand-burst '+b[1]; el.textContent=b[0];
+                var angle=(Math.PI*2/3)*i-Math.PI/2, dist=78+Math.random()*36;
+                el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px';
+                el.style.setProperty('--dx',(Math.cos(angle)*dist)+'px');
+                el.style.setProperty('--dy',(Math.sin(angle)*dist-24)+'px');
+                el.style.setProperty('--rot',(Math.random()*36-18)+'deg');
+                document.body.appendChild(el);
+                setTimeout(function(){el.remove();},1050);
+            });
         });
     })();
 
