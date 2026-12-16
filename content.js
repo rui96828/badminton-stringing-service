@@ -69,7 +69,9 @@ window.SITE_CONFIG = {
                     "推荐"
                 ],
                 "featured": true,
-                "recommended": true
+                "recommended": true,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "xb63",
@@ -79,7 +81,9 @@ window.SITE_CONFIG = {
                 "tip": "线皇无需多言",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "bg80",
@@ -89,7 +93,9 @@ window.SITE_CONFIG = {
                 "tip": "极致硬弹，暴力进攻",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "bg80power",
@@ -99,7 +105,9 @@ window.SITE_CONFIG = {
                 "tip": "",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "liningN65",
@@ -109,7 +117,9 @@ window.SITE_CONFIG = {
                 "tip": "",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "liningNo1",
@@ -119,7 +129,9 @@ window.SITE_CONFIG = {
                 "tip": "弹性好，比较容易掉磅，推荐高磅27及以上",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "ex63",
@@ -129,7 +141,9 @@ window.SITE_CONFIG = {
                 "tip": "63线径弹性好，炫音，高性价比",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "ion63",
@@ -139,7 +153,9 @@ window.SITE_CONFIG = {
                 "tip": "63线径，日产球线硬弹，炫音",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             },
             {
                 "key": "js63",
@@ -149,7 +165,9 @@ window.SITE_CONFIG = {
                 "tip": "",
                 "badges": [],
                 "featured": false,
-                "recommended": false
+                "recommended": false,
+                "stock": null,
+                "lowStockThreshold": 3
             }
         ],
         "grips": [

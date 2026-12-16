@@ -180,12 +180,13 @@
         const card = getRacketCard(activeRacketIndex);
         if (!card) return;
         const option = STRING_OPTIONS[selected.value];
+        if (option.stock === 0) { stringModalError.textContent = '这款球线暂时缺货，请选择其他球线。'; return; }
         card.dataset.providedString = selected.value;
         const modelInput = card.querySelector('[data-field="stringModel"]');
         modelInput.value = option.name;
         modelInput.readOnly = true;
         card.querySelector('[data-role="string-model-hint"]').textContent =
-            `已选择 ${option.name}，¥${option.price} / 条。`;
+            `已选择 ${option.name}，¥${option.price} / 条${option.stock === null ? '。' : `，现货 ${option.stock} 包/套。`}`;
         clearCardError(card, 'stringModel');
         stringModalError.textContent = '';
         closeModal(stringModal);
@@ -316,6 +317,8 @@
                 card.querySelectorAll('input[data-role="string-source"]').forEach(r => r.classList.add('error'));
             } else if (src.value === 'provided' && !card.dataset.providedString) {
                 allValid = false; setCardError(card, 'stringSource', '请在弹窗中选择需要提供的球线');
+            } else if (src.value === 'provided' && STRING_OPTIONS[card.dataset.providedString] && STRING_OPTIONS[card.dataset.providedString].stock === 0) {
+                allValid = false; setCardError(card, 'stringSource', '所选球线暂时缺货，请重新选择');
             }
             const grom = card.querySelector('input[data-field="grommet"]:checked');
             if (!grom) {
@@ -629,7 +632,7 @@
         src.forEach((item, i) => {
             if (!item || typeof item !== 'object') return;
             const key = String(item.key || ('item' + i)).trim() || ('item' + i);
-            out[key] = Object.assign({}, item, { key: key, price: toNumber(item.price, 0) });
+            out[key] = Object.assign({}, item, { key: key, price: toNumber(item.price, 0), stock: item.stock === null || item.stock === undefined || item.stock === '' ? null : Math.max(0, Math.floor(toNumber(item.stock, 0))), lowStockThreshold: item.lowStockThreshold === null || item.lowStockThreshold === undefined ? 3 : Math.max(0, Math.floor(toNumber(item.lowStockThreshold, 3))) });
         });
         return out;
     }
@@ -733,15 +736,15 @@
             if (o.desc) bits.push(o.desc);
             let smalls = '<small>' + escapeHtml(bits.join(' · ')) + '</small>';
             if (o.tip) smalls += '<small class="string-tip">' + escapeHtml(o.tip) + '</small>';
-            const badges = (o.badges || []).map(function (b, i) {
-                return '<b class="' + (i === 0 ? 'versatile-badge' : 'recommend-badge') + '">' + escapeHtml(b) + '</b>';
-            }).join('');
-            const cls = 'choice-card' + (o.featured ? ' featured-string' : '') + (o.recommended ? ' recommended' : '');
-            return '<label class="' + cls + '">' +
-                '<input type="radio" name="providedString" value="' + escapeHtml(o.key) + '">' +
-                '<span><strong>' + escapeHtml(o.name) + '</strong>' + smalls + '</span>' +
-                (badges ? '<span class="string-badges">' + badges + '</span>' : '') +
-                '</label>';
+            let stockBadge = ''; let stockClass = ''; const outOfStock = o.stock === 0;
+            if (o.stock !== null) {
+                if (outOfStock) { stockBadge = '<b class="stock-badge out">暂时缺货</b>'; stockClass = ' out-of-stock'; }
+                else if (o.stock <= o.lowStockThreshold) { stockBadge = '<b class="stock-badge low">仅剩 ' + o.stock + ' 包/套</b>'; stockClass = ' low-stock'; }
+                else { stockBadge = '<b class="stock-badge in">现货 ' + o.stock + ' 包/套</b>'; stockClass = ' in-stock'; }
+            }
+            const badges = (o.badges || []).map(function (b, i) { return '<b class="' + (i === 0 ? 'versatile-badge' : 'recommend-badge') + '">' + escapeHtml(b) + '</b>'; }).join('');
+            const cls = 'choice-card' + (o.featured ? ' featured-string' : '') + (o.recommended ? ' recommended' : '') + stockClass;
+            return '<label class="' + cls + '" aria-disabled="' + outOfStock + '"><input type="radio" name="providedString" value="' + escapeHtml(o.key) + '"' + (outOfStock ? ' disabled' : '') + '><span><strong>' + escapeHtml(o.name) + '</strong>' + smalls + '</span>' + ((badges || stockBadge) ? '<span class="string-badges">' + stockBadge + badges + '</span>' : '') + '</label>';
         }).join('');
     }
 
@@ -949,6 +952,22 @@
 
         // 给所有按钮和链接添加效果
         document.querySelectorAll('.submit-btn, .primary-btn, .new-order-btn, .retry-btn, .choice-card, .radio-label').forEach(addShuttleHoverEffect);
+    })();
+
+
+    (function initInteractiveMotion() {
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const revealTargets = document.querySelectorAll('.info-card, .form-section, .fraud-warning, .booking-qrcode-section');
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }); }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+            revealTargets.forEach((el, i) => { el.classList.add('reveal-on-scroll'); el.style.transitionDelay = Math.min(i * 60, 240) + 'ms'; observer.observe(el); });
+        }
+        const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (reduceMotion || !finePointer) return;
+        document.querySelectorAll('.info-card, .top-price-card').forEach((card) => {
+            card.addEventListener('pointermove', (event) => { const rect = card.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; card.classList.add('tilt-active'); card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`; });
+            card.addEventListener('pointerleave', () => { card.classList.remove('tilt-active'); card.style.transform = ''; });
+        });
     })();
 
     // ============================================

@@ -2000,3 +2000,17 @@ body.modal-open {
     #stringModal .modal-card { padding: 12px; }
     #stringModal .choice-card { padding: 10px; }
 }
+
+/* 实时库存状态 */
+.stock-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap}
+.stock-badge.in{color:#047857;background:#d1fae5}.stock-badge.low{color:#b45309;background:#fef3c7;animation:lowStockPulse 1.8s ease-in-out infinite}.stock-badge.out{color:#b91c1c;background:#fee2e2}
+.choice-card.out-of-stock{opacity:.52;filter:grayscale(.55);cursor:not-allowed;transform:none!important}
+@keyframes lowStockPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+/* 交互动画增强 */
+.reveal-on-scroll{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal-on-scroll.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.info-card,.form-section,.top-price-card{transform-style:preserve-3d;transition:transform .35s ease,box-shadow .35s ease}
+.info-card.tilt-active,.form-section.tilt-active,.top-price-card.tilt-active{transition:transform .08s linear,box-shadow .2s ease;box-shadow:0 22px 48px rgba(15,76,58,.18)}
+.submit-btn{position:relative;overflow:hidden}.submit-btn::after{content:'';position:absolute;inset:-40% auto -40% -35%;width:28%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:submitShine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes submitShine{0%,55%{left:-35%}85%,100%{left:115%}}
+@media (prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1;transform:none;transition:none}.stock-badge.low,.submit-btn::after{animation:none}}

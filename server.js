@@ -81,6 +81,10 @@ function validateConfig(data) {
     if (numbers.some(n => typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 100000)) {
         return '价格必须是 0 以上的数字';
     }
+    for (const item of data.pricing.strings) {
+        if (item.stock !== null && item.stock !== undefined && (!Number.isInteger(item.stock) || item.stock < 0 || item.stock > 100000)) return '球线库存必须是 0 以上的整数（按包/套计算），或留空表示未设置';
+        if (item.lowStockThreshold !== null && item.lowStockThreshold !== undefined && (!Number.isInteger(item.lowStockThreshold) || item.lowStockThreshold < 0 || item.lowStockThreshold > 1000)) return '低库存提醒数量必须是 0 以上的整数';
+    }
     const text = JSON.stringify(data);
     if (text.length > 500000) return '内容过大';
     return null;
