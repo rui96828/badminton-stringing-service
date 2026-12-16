@@ -437,7 +437,7 @@ app.post('/api/chat/reply',requireAdmin,(req,res)=>{
 });
 app.get('/admin/chat',requireAdmin,(req,res)=>{
   res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9,maximum-scale=0.9,user-scalable=no"><title>顾客聊天</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.s{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}.m{margin:6px 0}.owner{color:#7dd3fc}input{width:70%;padding:10px;border-radius:8px;border:0}button{padding:10px 14px;border-radius:8px;border:0;background:#e879f9;color:#fff}</style></head><body><h2>顾客聊天</h2><div id="list">加载中…</div><script>
-async function load(){const r=await fetch('/api/chat/sessions');const d=await r.json();document.getElementById('list').innerHTML=d.sessions.length?d.sessions.map(s=>'<div class="s"><b>'+s.name+'</b>'+s.messages.map(m=>'<div class="m '+(m.from==='owner'?'owner':'')+'">'+(m.from==='owner'?'我：':'顾客：')+m.text.replace(/</g,'&lt;')+'</div>').join('')+'<input id="i-'+s.id+'" placeholder="回复…"><button onclick="reply(\\''+s.id+'\\')">发送</button></div>').join(''):'暂无顾客消息';}
+async function load(){const r=await fetch('/api/chat/sessions');const d=await r.json();document.getElementById('list').innerHTML=d.sessions.length?d.sessions.map(s=>'<div class="s"><b>顾客：'+s.name+(s.phone?'（'+s.phone+'）':'')+'</b>'+s.messages.map(m=>'<div class="m '+(m.from==='owner'?'owner':'')+'">'+(m.from==='owner'?'我：':'顾客：')+m.text.replace(/</g,'&lt;')+'</div>').join('')+'<input id="i-'+s.id+'" placeholder="回复…"><button onclick="reply(\\''+s.id+'\\')">发送</button></div>').join(''):'暂无顾客消息';}
 async function reply(id){const t=document.getElementById('i-'+id).value;if(!t)return;await fetch('/api/chat/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,text:t})});load();}
 load();setInterval(load,5000);</script></body></html>`);
 });
@@ -446,8 +446,8 @@ load();setInterval(load,5000);</script></body></html>`);
 
 
 app.post('/api/customer/register',(req,res)=>{
- const username=String(req.body?.username||'').trim(),password=String(req.body?.password||''),name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,'');
- if(username.length<3||password.length<6||name.length<2||!/^1\d{10}$/.test(phone)) return res.status(400).json({error:'请填写账号（至少3位）、密码（至少6位）、姓名和11位手机号'});
+ const name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,''),password=String(req.body?.password||''),username=String(req.body?.username||phone).trim();
+ if(password.length<6||name.length<2||!/^1\d{10}$/.test(phone)) return res.status(400).json({error:'请填写名字、11位电话和密码（至少6位）'});
  if(customerAccounts.has(username)) return res.status(409).json({error:'这个账号已被注册，请换一个或直接登录'});
  const salt=crypto.randomBytes(8).toString('hex');
  const hash=crypto.createHash('sha256').update(salt+password).digest('hex');
