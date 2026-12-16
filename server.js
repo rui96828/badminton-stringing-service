@@ -402,7 +402,7 @@ function chatSession(id){ if(!chatSessions.has(id)) chatSessions.set(id,{id,name
 app.post('/api/chat/messages',(req,res)=>{
   const {sessionId,name,text}=req.body||{};
   if(!sessionId||!text||String(text).trim().length>500) return res.status(400).json({error:'消息无效'});
-  const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30);
+  const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30); if(req.body.phone) s.phone=String(req.body.phone).replace(/\D/g,'').slice(0,11);
   s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now();
   res.json({ok:true,messages:s.messages});
 });
@@ -426,6 +426,15 @@ async function reply(id){const t=document.getElementById('i-'+id).value;if(!t)re
 load();setInterval(load,5000);</script></body></html>`);
 });
 
+
+
+app.post('/api/customer/login',(req,res)=>{
+ const name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,'');
+ if(name.length<2||!/^1\d{10}$/.test(phone)) return res.status(400).json({error:'请填写姓名和11位手机号'});
+ const orders=orderRecords.filter(o=>o.message.includes(phone));
+ const chats=[...chatSessions.values()].filter(c=>c.phone===phone||c.name===name);
+ res.json({ok:true,name,phone,orders,chats});
+});
 
 app.get('/api/admin/records',requireAdmin,(req,res)=>res.json({orders:orderRecords,chats:[...chatSessions.values()].sort((a,b)=>b.updated-a.updated)}));
 app.delete('/api/admin/orders/:id',requireAdmin,(req,res)=>{const i=orderRecords.findIndex(o=>o.orderNumber===req.params.id);if(i>=0)orderRecords.splice(i,1);res.json({ok:true});});
