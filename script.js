@@ -772,6 +772,10 @@
         box.innerHTML = Object.values(STRING_OPTIONS).map(function (o) {
             const bits = ['￥' + formatMoney(o.price) + ' / 条'];
             if (o.color) bits.push('颜色：' + o.color);
+            if (o.stock === null || o.stock === undefined) bits.push('库存待更新');
+            else if (o.stock === 0) bits.push('暂时缺货');
+            else if (o.stock <= o.lowStockThreshold) bits.push('仅剩 ' + o.stock + ' 包/套');
+            else bits.push('现货 ' + o.stock + ' 包/套');
             if (o.desc) bits.push(o.desc);
             let smalls = '<small>' + escapeHtml(bits.join(' · ')) + '</small>';
             if (o.tip) smalls += '<small class="string-tip">' + escapeHtml(o.tip) + '</small>';

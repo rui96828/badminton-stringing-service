@@ -2014,3 +2014,6 @@ body.modal-open {
 .submit-btn{position:relative;overflow:hidden}.submit-btn::after{content:'';position:absolute;inset:-40% auto -40% -35%;width:28%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:submitShine 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes submitShine{0%,55%{left:-35%}85%,100%{left:115%}}
 @media (prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1;transform:none;transition:none}.stock-badge.low,.submit-btn::after{animation:none}}
+
+#stringModal .string-badges{grid-column:2;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start}
+@media (max-width:600px){.stock-badge{font-size:13px;padding:4px 10px}}
