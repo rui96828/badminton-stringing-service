@@ -447,9 +447,8 @@ function chatSession(id){ if(!chatSessions.has(id)) chatSessions.set(id,{id,name
 async function notifyOwnerChat(s,text){
  try{
   if(Date.now()-(s.lastNotify||0)<300000)return; s.lastNotify=Date.now();
-  const cfg=readConfig(); const key=process.env.WEB3FORMS_ACCESS_KEY||(cfg.integrations&&cfg.integrations.web3formsKey)||'';
-  if(!key)return;
-  const resp=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:key,botcheck:'',subject:'💬 顾客新消息 - '+s.name,from_name:'锋羽工作室网站',message:'顾客：'+s.name+'\n电话：'+(s.phone||'')+'\n消息：'+text+'\n\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})}); console.log('消息提醒邮件结果',resp.status,await resp.text());
+  const resp=await fetch('https://formsubmit.co/ajax/3114354665@qq.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'💬 顾客新消息 - '+s.name,name:s.name,phone:s.phone||'',message:text+'\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})});
+  console.log('消息提醒邮件结果',resp.status,await resp.text());
  }catch(e){console.error('消息提醒失败',e.message);}
 }
 
