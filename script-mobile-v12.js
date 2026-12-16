@@ -400,6 +400,7 @@
                 racketModel: card.querySelector('[data-field="racketModel"]').value.trim(),
                 stringSource: src.value === 'self' ? '自带球线' : '需要提供球线',
                 stringModel: card.querySelector('[data-field="stringModel"]').value.trim(),
+                stringKey: src.value === 'provided' ? (card.dataset.providedString || '') : '',
                 stringPrice: sp,
                 grommetReplace: grommet.name,
                 grommetPrice: grommet.price,
@@ -483,9 +484,9 @@
             `付款方式：${order.paymentMethod}`,
         ].join('\n');
         try {
-            const resp = await fetch('https://api.web3forms.com/submit', {
+            const resp = await fetch('/api/orders', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, from_name: '羽毛球穿线预约系统', botcheck: '', message }),
+                body: JSON.stringify({ orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
             });
             const result = await resp.json();
             if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。');

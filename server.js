@@ -239,6 +239,95 @@ app.post('/api/content', requireAdmin, async (req, res) => {
     res.json({ ok: true, savedAt: new Date().toISOString(), sync });
 });
 
+
+/* ---------------- 订单提交与库存自动扣减 ---------------- */
+
+const processedOrders = new Set();
+const orderRate = new Map();
+
+function readConfig() {
+    const raw = fs.readFileSync(CONTENT_FILE, 'utf8');
+    const match = raw.match(/window\.SITE_CONFIG\s*=\s*([\s\S]*?);\s*$/);
+    return match ? JSON.parse(match[1]) : null;
+}
+
+async function saveConfig(data, message) {
+    const text = serializeConfig(data);
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    if (fs.existsSync(CONTENT_FILE)) fs.copyFileSync(CONTENT_FILE, path.join(BACKUP_DIR, `content-${stamp}.js`));
+    const tmp = CONTENT_FILE + '.tmp';
+    fs.writeFileSync(tmp, text, 'utf8');
+    fs.renameSync(tmp, CONTENT_FILE);
+    if (GITHUB_SYNC) {
+        try { await pushContentToGithub(text, message); }
+        catch (err) { console.error('同步到 GitHub 失败:', err.message); }
+    }
+}
+
+app.post('/api/orders', async (req, res) => {
+    const { orderNumber, subject, message, rackets } = req.body || {};
+    if (!orderNumber || typeof orderNumber !== 'string' || orderNumber.length > 64 ||
+        !subject || typeof subject !== 'string' || subject.length > 200 ||
+        !message || typeof message !== 'string' || message.length > 20000 ||
+        !Array.isArray(rackets) || rackets.length < 1 || rackets.length > 10) {
+        return res.status(400).json({ success: false, message: '订单信息不完整，请刷新后重试。' });
+    }
+    if (processedOrders.has(orderNumber)) return res.json({ success: true, duplicate: true });
+
+    const ip = req.ip || 'unknown';
+    const now = Date.now();
+    const hits = (orderRate.get(ip) || []).filter(t => now - t < 3600000);
+    if (hits.length >= 10) return res.status(429).json({ success: false, message: '提交太频繁，请稍后再试或电话联系。' });
+    hits.push(now); orderRate.set(ip, hits);
+
+    let cfg;
+    try { cfg = readConfig(); } catch (err) { cfg = null; }
+    if (!cfg) return res.status(500).json({ success: false, message: '网站配置读取失败，请电话联系下单。' });
+
+    const needed = {};
+    for (const r of rackets) {
+        if (r && r.stringKey) needed[r.stringKey] = (needed[r.stringKey] || 0) + 1;
+    }
+    const strings = (cfg.pricing && cfg.pricing.strings) || [];
+    for (const [key, count] of Object.entries(needed)) {
+        const item = strings.find(s => s.key === key);
+        if (!item) return res.status(400).json({ success: false, message: '所选球线不存在，请重新选择。' });
+        if (item.stock !== null && item.stock !== undefined && item.stock < count) {
+            return res.status(409).json({ success: false, message: `「${item.name}」库存不足（现货 ${item.stock} 包/套），请调整后重新下单。` });
+        }
+    }
+
+    const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
+    if (!accessKey) return res.status(500).json({ success: false, message: '订单发送未配置，请电话联系下单。' });
+    try {
+        const resp = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ access_key: accessKey, subject, from_name: '羽毛球穿线预约系统', botcheck: '', message }),
+            signal: AbortSignal.timeout(15000),
+        });
+        const result = await resp.json().catch(() => ({}));
+        if (!result.success) throw new Error(result.message || '发送失败');
+    } catch (err) {
+        return res.status(502).json({ success: false, message: '订单发送失败，请稍后再试或电话联系。' });
+    }
+
+    processedOrders.add(orderNumber);
+    let changed = false;
+    for (const [key, count] of Object.entries(needed)) {
+        const item = strings.find(s => s.key === key);
+        if (item && item.stock !== null && item.stock !== undefined) {
+            item.stock = Math.max(0, item.stock - count);
+            changed = true;
+        }
+    }
+    if (changed) {
+        try { await saveConfig(cfg, 'chore: 订单 ' + orderNumber + ' 自动扣减库存'); }
+        catch (err) { console.error('订单扣减库存保存失败:', err); }
+    }
+    res.json({ success: true });
+});
+
 /* ---------------- 页面 ---------------- */
 
 app.get('/admin', requireAdmin, (req, res) => {
