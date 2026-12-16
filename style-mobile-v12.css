@@ -2040,3 +2040,10 @@ body.modal-open {
 .string-particle{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,#fff 0%,#34d399 45%,rgba(52,211,153,0) 75%);animation:stringParticleFly .85s ease-out forwards}
 @keyframes stringParticleFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.25)}}
 @media (prefers-reduced-motion:reduce){.scroll-hint-arrow{animation:none}.string-particle{display:none}}
+
+/* 选线弹窗滚轮折叠 + 彩色渐变粒子 */
+#stringModal .string-options{perspective:900px;perspective-origin:50% 50%}
+#stringModal .choice-card{transform-style:preserve-3d;backface-visibility:hidden;transition:box-shadow .25s ease,border-color .25s ease}
+#stringModal .choice-card.scroll-glow{box-shadow:0 14px 34px rgba(99,102,241,.35),0 0 22px rgba(236,72,153,.35),0 0 0 1.5px rgba(168,85,247,.55)}
+.string-particle{background:radial-gradient(circle,#fff 0%,hsl(var(--hue),95%,65%) 42%,hsla(var(--hue),95%,60%,0) 78%);filter:blur(.4px) drop-shadow(0 0 6px hsl(var(--hue),95%,65%));animation:stringParticleFly 1.15s cubic-bezier(.16,.84,.44,1) forwards}
+@keyframes stringParticleFly{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}55%{opacity:.85}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.1) rotate(160deg)}}

@@ -307,13 +307,13 @@
     }
 
 
-    /* 选线弹窗：滑动提示 + 粒子特效 */
+    /* 选线弹窗：滑动提示 + 滚轮折叠 + 彩色渐变粒子 */
     (function setupStringModalEffects() {
         const body = stringModal.querySelector('.string-modal-body');
         const hint = document.getElementById('stringScrollHint');
         const cardBox = stringModal.querySelector('.modal-card');
         if (!body || !hint || !cardBox) return;
-        let lastTop = 0, lastSpawn = 0;
+        let lastTop = 0, lastSpawn = 0, ticking = false;
         function updateHint() {
             const canScroll = body.scrollHeight > body.clientHeight + 8;
             const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 24;
@@ -325,33 +325,44 @@
             for (let i = 0; i < count; i++) {
                 const el = document.createElement('span');
                 el.className = 'string-particle';
-                el.style.left = (20 + Math.random() * (rect.width - 40)) + 'px';
-                el.style.top = (70 + Math.random() * (rect.height - 150)) + 'px';
-                el.style.setProperty('--px', (Math.random() * 90 - 45) + 'px');
-                el.style.setProperty('--py', (-30 - Math.random() * 70) + 'px');
-                const size = 4 + Math.random() * 7;
+                el.style.left = (16 + Math.random() * (rect.width - 32)) + 'px';
+                el.style.top = (60 + Math.random() * (rect.height - 130)) + 'px';
+                el.style.setProperty('--px', (Math.random() * 150 - 75) + 'px');
+                el.style.setProperty('--py', (-50 - Math.random() * 110) + 'px');
+                el.style.setProperty('--hue', String(Math.floor(Math.random() * 360)));
+                const size = 5 + Math.random() * 11;
                 el.style.width = size + 'px'; el.style.height = size + 'px';
                 cardBox.appendChild(el);
-                setTimeout(() => el.remove(), 900);
+                setTimeout(() => el.remove(), 1200);
             }
         }
+        function applyWheel() {
+            ticking = false;
+            const br = body.getBoundingClientRect();
+            const center = br.top + br.height / 2;
+            body.querySelectorAll('.choice-card').forEach(c => {
+                const r = c.getBoundingClientRect();
+                const offset = (r.top + r.height / 2 - center) / (br.height / 2);
+                const clamped = Math.max(-1.15, Math.min(1.15, offset));
+                const fold = clamped * -42;
+                const scale = 1 - Math.min(Math.abs(clamped), 1) * 0.13;
+                const opacity = 1 - Math.min(Math.abs(clamped), 1) * 0.38;
+                c.style.transform = 'rotateX(' + fold.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+                c.style.opacity = opacity.toFixed(2);
+                c.style.filter = 'saturate(' + (1.25 - Math.abs(clamped) * 0.45).toFixed(2) + ')';
+                c.classList.toggle('scroll-glow', Math.abs(clamped) < 0.42);
+            });
+        }
+        function requestWheel() { if (!ticking) { ticking = true; requestAnimationFrame(applyWheel); } }
         body.addEventListener('scroll', () => {
-            updateHint();
+            updateHint(); requestWheel();
             const now = Date.now();
             const delta = Math.abs(body.scrollTop - lastTop);
             lastTop = body.scrollTop;
-            body.querySelectorAll('.choice-card').forEach(c => {
-                const r = c.getBoundingClientRect(), br = body.getBoundingClientRect();
-                const visible = r.bottom > br.top && r.top < br.bottom;
-                c.classList.toggle('scroll-glow', visible && delta > 2);
-                if (visible) c.style.transform = 'translateY(' + Math.max(-3, Math.min(3, delta * 0.06)) + 'px)';
-            });
-            if (delta > 4 && now - lastSpawn > 90) { lastSpawn = now; spawnParticles(3); }
-            clearTimeout(body._glowTimer);
-            body._glowTimer = setTimeout(() => body.querySelectorAll('.choice-card').forEach(c => { c.classList.remove('scroll-glow'); c.style.transform = ''; }), 220);
+            if (delta > 3 && now - lastSpawn > 70) { lastSpawn = now; spawnParticles(6); }
         }, { passive: true });
-        new MutationObserver(updateHint).observe(stringModal, { attributes: true, attributeFilter: ['style'] });
-        setTimeout(updateHint, 300);
+        new MutationObserver(() => { updateHint(); requestWheel(); }).observe(stringModal, { attributes: true, attributeFilter: ['style'] });
+        setTimeout(() => { updateHint(); requestWheel(); }, 300);
     })();
 
     function openStringModal(index) {
