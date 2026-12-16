@@ -378,6 +378,13 @@
         document.querySelectorAll('input[name="providedString"]').forEach(r => { r.checked = r.value === sv; });
         stringModalError.textContent = '';
         openModal(stringModal);
+        requestAnimationFrame(() => {
+            const body = stringModal.querySelector('.string-modal-body');
+            const target = stringModal.querySelector('input[name="providedString"]:checked')?.closest('.choice-card')
+                || stringModal.querySelector('.choice-card');
+            if (body && target) body.scrollTop = Math.max(0, target.offsetTop - body.clientHeight / 2 + target.offsetHeight / 2);
+            body?.dispatchEvent(new Event('scroll'));
+        });
     }
 
     function openGripModal(index) {
