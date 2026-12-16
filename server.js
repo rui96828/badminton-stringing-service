@@ -5,6 +5,7 @@
  */
 
 const express = require('express');
+const nodemailer = require('nodemailer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -391,17 +392,17 @@ app.post('/api/orders', async (req, res) => {
     if(useVoucher && (!orderAccount || orderAccount.voucherBalance<1)){
         return res.status(400).json({ success:false, message:'你还没有可用的穿线券。解决方案：1）改选“不使用”按原价提交；2）如果你有实体券，请先微信联系店长，店长在后台给你加券后再提交；3）消费满8次会自动获得一张。' });
     }
-    const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
-    if (!accessKey) return res.status(500).json({ success: false, message: '订单发送未配置，请电话联系下单。' });
     try {
-        const resp=await fetch('https://api.web3forms.com/submit', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ access_key: accessKey, subject, from_name: '羽毛球穿线预约系统', botcheck: '', message }),
-            signal: AbortSignal.timeout(15000),
-        });
-        const result = await resp.json().catch(() => ({}));
-        if (!result.success) console.error('订单邮件发送失败，订单仍保存',result.message||resp.status);
-    } catch (err) { console.error('订单邮件发送失败，订单仍保存',err.message); }
+        if(process.env.QQ_SMTP_USER && process.env.QQ_SMTP_PASS){
+            const transporter=nodemailer.createTransport({host:'smtp.qq.com',port:465,secure:true,auth:{user:process.env.QQ_SMTP_USER,pass:process.env.QQ_SMTP_PASS}});
+            await transporter.sendMail({from:process.env.QQ_SMTP_USER,to:'3114354665@qq.com',subject,text:message});
+        } else {
+            const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
+            const resp=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:accessKey,subject,from_name:'羽毛球穿线预约系统',botcheck:'',message}),signal:AbortSignal.timeout(15000)});
+            const result=await resp.json().catch(()=>({}));
+            if(!result.success)console.error('订单邮件发送失败，订单仍保存',result.message||resp.status);
+        }
+    } catch(err){ console.error('订单邮件发送失败，订单仍保存',err.message); }
 
     processedOrders.add(orderNumber);
     orderRecords.unshift({orderNumber,subject,message,rackets,account:req.body.account||'',time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500; saveCustomerData();
