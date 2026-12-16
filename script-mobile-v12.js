@@ -336,22 +336,20 @@
                 setTimeout(() => el.remove(), 1200);
             }
         }
+        let cachedCards = null;
         function applyWheel() {
             ticking = false;
-            const br = body.getBoundingClientRect();
-            const center = br.top + br.height / 2;
-            body.querySelectorAll('.choice-card').forEach(c => {
-                const r = c.getBoundingClientRect();
-                const offset = (r.top + r.height / 2 - center) / (br.height / 2);
-                const clamped = Math.max(-1.15, Math.min(1.15, offset));
-                const fold = clamped * -42;
-                const scale = 1 - Math.min(Math.abs(clamped), 1) * 0.13;
-                const opacity = 1 - Math.min(Math.abs(clamped), 1) * 0.38;
-                c.style.transform = 'rotateX(' + fold.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
-                c.style.opacity = opacity.toFixed(2);
-                c.style.filter = 'saturate(' + (1.25 - Math.abs(clamped) * 0.45).toFixed(2) + ')';
-                c.classList.toggle('scroll-glow', Math.abs(clamped) < 0.42);
-            });
+            if (!cachedCards) cachedCards = [...body.querySelectorAll('.choice-card')];
+            const center = body.scrollTop + body.clientHeight / 2;
+            const half = body.clientHeight / 2;
+            for (const c of cachedCards) {
+                const offset = (c.offsetTop + c.offsetHeight / 2 - center) / half;
+                const clamped = offset < -1.15 ? -1.15 : offset > 1.15 ? 1.15 : offset;
+                const abs = Math.abs(clamped);
+                const scale = 1 - Math.min(abs, 1) * 0.13;
+                c.style.transform = 'translateZ(0) rotateX(' + (clamped * -42).toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+                c.style.opacity = (1 - Math.min(abs, 1) * 0.38).toFixed(2);
+            }
         }
         function requestWheel() { if (!ticking) { ticking = true; requestAnimationFrame(applyWheel); } }
         body.addEventListener('scroll', () => {
@@ -359,7 +357,7 @@
             const now = Date.now();
             const delta = Math.abs(body.scrollTop - lastTop);
             lastTop = body.scrollTop;
-            if (delta > 3 && now - lastSpawn > 70) { lastSpawn = now; spawnParticles(6); }
+            if (delta > 3 && now - lastSpawn > 50) { lastSpawn = now; spawnParticles(4); }
         }, { passive: true });
         new MutationObserver(() => { updateHint(); requestWheel(); }).observe(stringModal, { attributes: true, attributeFilter: ['style'] });
         setTimeout(() => { updateHint(); requestWheel(); }, 300);
