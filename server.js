@@ -449,8 +449,8 @@ async function notifyOwnerChat(s,text){
   if(Date.now()-(s.lastNotify||0)<300000)return; s.lastNotify=Date.now();
   const cfg=readConfig(); const key=process.env.WEB3FORMS_ACCESS_KEY||(cfg.integrations&&cfg.integrations.web3formsKey)||'';
   if(!key)return;
-  await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:key,subject:'💬 顾客新消息 - '+s.name,from_name:'锋羽工作室网站',message:'顾客：'+s.name+'\n电话：'+(s.phone||'')+'\n消息：'+text+'\n\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})});
- }catch(e){}
+  await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:key,botcheck:'',subject:'💬 顾客新消息 - '+s.name,from_name:'锋羽工作室网站',message:'顾客：'+s.name+'\n电话：'+(s.phone||'')+'\n消息：'+text+'\n\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})});
+ }catch(e){console.error('消息提醒失败',e.message);}
 }
 
 app.post('/api/chat/messages',(req,res)=>{
