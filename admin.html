@@ -153,7 +153,7 @@
     <main id="app"></main>
     <div id="toast"></div>
 
-    <script src="content.js"></script>
+    <script>document.write('<script src="content.js?t=' + Date.now() + '"><\/script>');</script>
     <script>
         (function () {
             'use strict';
