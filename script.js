@@ -1000,9 +1000,9 @@
             lastFire = now;
             addRipple(e.clientX, e.clientY);
             var brandIcons=[
-              ['<svg viewBox="0 0 60 32"><path d="M6 26 L20 6 L34 26 Z" fill="#fff"/><path d="M26 26 L40 6 L54 26 Z" fill="#7dd3fc"/></svg>','yonex'],
-              ['<svg viewBox="0 0 60 32"><path d="M8 4 L30 28 L52 4 L42 4 L30 18 L18 4 Z" fill="#fff"/></svg>','victor'],
-              ['<svg viewBox="0 0 60 32"><path d="M6 24 Q30 2 56 8 Q34 12 22 28 Q12 30 6 24Z" fill="#fff"/></svg>','lining']];
+              ['<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Logo-Yonex.svg/250px-Logo-Yonex.svg.png" alt="YONEX">','yonex'],
+              ['<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/VICTOR_Badminton_logo.svg/250px-VICTOR_Badminton_logo.svg.png" alt="VICTOR">','victor'],
+              ['<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Li-Ning_logo_red.svg/250px-Li-Ning_logo_red.svg.png" alt="LI-NING">','lining']];
             brandIcons.forEach(function(b,i){
                 var el=document.createElement('span');
                 el.className='brand-burst '+b[1]; el.innerHTML=b[0];

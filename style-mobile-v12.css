@@ -2139,3 +2139,4 @@ body,.info-card,.form-section{color:#f1f5ff}
 /* 点击迸发图形标志 */
 .brand-burst{padding:8px 12px}
 .brand-burst svg{display:block;width:54px;height:30px}
+.brand-burst{background:#fff!important;padding:6px 10px}.brand-burst img{display:block;height:34px;width:auto;max-width:120px;object-fit:contain}
