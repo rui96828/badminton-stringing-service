@@ -394,7 +394,7 @@ app.post('/api/orders', async (req, res) => {
     const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
     if (!accessKey) return res.status(500).json({ success: false, message: '订单发送未配置，请电话联系下单。' });
     try {
-        const resp = const resp=await fetch('https://api.web3forms.com/submit', {
+        const resp=await fetch('https://api.web3forms.com/submit', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ access_key: accessKey, subject, from_name: '羽毛球穿线预约系统', botcheck: '', message }),
             signal: AbortSignal.timeout(15000),
