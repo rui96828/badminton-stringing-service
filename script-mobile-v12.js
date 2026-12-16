@@ -1,3 +1,6 @@
+
+// fy_reset_20261216 清除旧顾客信息
+if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_name','fy_token','fy_pass','fy_chat_id'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('fy_reset','20261216');}
 /**
  * 羽毛球穿线服务预约 - 前端脚本 (华丽版)
  * 包含：预约表单逻辑 + 羽毛球粒子系统 + 点击特效 + 鼠标跟踪
