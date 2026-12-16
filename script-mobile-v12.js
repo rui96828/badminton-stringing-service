@@ -357,7 +357,7 @@
             const now = Date.now();
             const delta = Math.abs(body.scrollTop - lastTop);
             lastTop = body.scrollTop;
-            if (delta > 3 && now - lastSpawn > 50) { lastSpawn = now; spawnParticles(4); }
+            if (delta > 3 && now - lastSpawn > 90) { lastSpawn = now; spawnParticles(2); }
         }, { passive: true });
         new MutationObserver(() => { updateHint(); requestWheel(); }).observe(stringModal, { attributes: true, attributeFilter: ['style'] });
         setTimeout(() => { updateHint(); requestWheel(); }, 300);

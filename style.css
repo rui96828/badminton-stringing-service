@@ -2081,3 +2081,25 @@ body.modal-open {
 
 /* 首尾卡片可滑到正中 */
 #stringModal .string-options{padding-top:16dvh;padding-bottom:34dvh}
+
+/* 全站星空科幻主题 + 流畅优化 */
+body{background:radial-gradient(900px 500px at 90% -5%,rgba(168,85,247,.35),transparent 60%),radial-gradient(800px 480px at -10% 30%,rgba(34,211,238,.28),transparent 60%),linear-gradient(170deg,#05081d,#0b1233 55%,#160b33);color:#eef2ff}
+.header{background:rgba(8,12,36,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(129,140,248,.4)}
+.brand-name,.logo-text,.form-title,.racket-details-title,.address-heading{color:#fff}
+.header-subtitle,.hint,.price-note,.address-note,.payment-note,.footer{color:#a5b4fc}
+.info-card,.form-section,.address-box,.booking-qrcode-section,.racket-placeholder{background:linear-gradient(155deg,rgba(30,41,82,.9),rgba(49,24,84,.88));border:1px solid rgba(129,140,248,.45);color:#eef2ff;box-shadow:0 16px 40px rgba(2,6,23,.5)}
+.info-card h2,.info-card h3,.form-section h2,.form-section h3{color:#fff}
+.price-table th,.price-table td{color:#e0e7ff;border-color:rgba(129,140,248,.3)}
+input,select,textarea{background:rgba(15,23,42,.9)!important;color:#f8fafc!important;border:1.5px solid rgba(103,232,249,.4)!important}
+input:focus,select:focus,textarea:focus{border-color:#e879f9!important;box-shadow:0 0 0 3px rgba(232,121,249,.25)!important;outline:none}
+label,.form-group label{color:#e0e7ff}
+.submit-btn,.primary-btn{background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899)!important;color:#fff!important;border:0!important;box-shadow:0 12px 30px rgba(139,92,246,.5)}
+.secondary-btn{background:rgba(30,41,59,.92);color:#e2e8f0;border:1px solid rgba(148,163,184,.5)}
+.contact-notice,.fraud-warning,.racket-safety-notice,.screenshot-notice{background:rgba(76,29,149,.55);border:1px solid rgba(232,121,249,.45);color:#fae8ff}
+.modal-card{background:linear-gradient(160deg,#0a1030,#1b0f38);color:#eef2ff;border:1px solid rgba(167,139,250,.45)}
+/* 去掉最吃性能的效果，保 120Hz */
+.string-particle{filter:none;box-shadow:none}
+#stringModal .string-modal-body{mask-image:none;-webkit-mask-image:none}
+#stringModal .choice-card{box-shadow:none;will-change:transform,opacity}
+#stringModal .choice-card.scroll-glow{box-shadow:0 0 0 1.5px rgba(232,121,249,.7)}
+.header{backdrop-filter:none}
