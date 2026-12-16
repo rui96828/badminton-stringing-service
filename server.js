@@ -443,11 +443,21 @@ const chatSessions = new Map();
 const orderRecords = [];
 const customerAccounts = new Map();
 function chatSession(id){ if(!chatSessions.has(id)) chatSessions.set(id,{id,name:'顾客',messages:[],updated:Date.now()}); return chatSessions.get(id); }
+
+async function notifyOwnerChat(s,text){
+ try{
+  if(Date.now()-(s.lastNotify||0)<300000)return; s.lastNotify=Date.now();
+  const cfg=readConfig(); const key=process.env.WEB3FORMS_ACCESS_KEY||(cfg.integrations&&cfg.integrations.web3formsKey)||'';
+  if(!key)return;
+  await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:key,subject:'💬 顾客新消息 - '+s.name,from_name:'锋羽工作室网站',message:'顾客：'+s.name+'\n电话：'+(s.phone||'')+'\n消息：'+text+'\n\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})});
+ }catch(e){}
+}
+
 app.post('/api/chat/messages',(req,res)=>{
   const {sessionId,name,text}=req.body||{};
   if(!sessionId||!text||String(text).trim().length>500) return res.status(400).json({error:'消息无效'});
   const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30); if(req.body.account) s.account=String(req.body.account).slice(0,40); if(req.body.phone) s.phone=String(req.body.phone).replace(/\D/g,'').slice(0,11);
-  s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now(); saveCustomerData();
+  s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now(); saveCustomerData(); notifyOwnerChat(s,String(text).trim());
   res.json({ok:true,messages:s.messages});
 });
 app.get('/api/chat/messages',(req,res)=>{
