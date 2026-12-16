@@ -474,6 +474,17 @@ load();setInterval(()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'
 
 
 app.get('/api/customer/exists',(req,res)=>res.json({exists:customerAccounts.has(String(req.query.username||''))}));
+
+app.post('/api/customer/forgot-password',(req,res)=>{
+ const name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,''),pw=String(req.body?.password||'');
+ const a=customerAccounts.get(phone);
+ if(!a||a.name!==name)return res.status(404).json({error:'姓名和电话对不上，请核对或联系店长'});
+ if(pw.length<6)return res.status(400).json({error:'新密码至少6位'});
+ a.salt=crypto.randomBytes(8).toString('hex');
+ a.hash=crypto.createHash('sha256').update(a.salt+pw).digest('hex');
+ saveCustomerData(); res.json({ok:true});
+});
+
 app.post('/api/customer/register',(req,res)=>{
  const name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,''),password=String(req.body?.password||''),username=String(req.body?.username||phone).trim();
  if(password.length<6||name.length<2||!/^1\d{10}$/.test(phone)) return res.status(400).json({error:'请填写名字、11位电话和密码（至少6位）'});
