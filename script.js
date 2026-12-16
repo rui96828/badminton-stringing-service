@@ -1117,3 +1117,21 @@
         updatePickupTimeOptions();
     }, 60 * 1000);
 })();
+
+// 顾客聊天窗口
+(function(){
+  const sid=localStorage.getItem('fy_chat_id')||('c'+Date.now()+Math.random().toString(36).slice(2,8));
+  localStorage.setItem('fy_chat_id',sid);
+  const btn=document.createElement('button');btn.textContent='💬 咨询店长';
+  btn.style.cssText='position:fixed;right:16px;bottom:88px;z-index:9999;background:linear-gradient(135deg,#22d3ee,#e879f9);color:#fff;border:0;border-radius:999px;padding:12px 16px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+  const panel=document.createElement('div');
+  panel.style.cssText='display:none;position:fixed;right:12px;bottom:140px;z-index:9999;width:min(340px,92vw);height:430px;background:#141a3d;color:#fff;border:1px solid #7c6cff;border-radius:16px;overflow:hidden;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.5)';
+  panel.innerHTML='<div style="padding:12px;background:#1e2560;font-weight:bold">锋羽工作室 · 专属咨询</div><div id="fyChatMsgs" style="flex:1;overflow:auto;padding:12px;font-size:14px"></div><div style="display:flex;gap:8px;padding:10px"><input id="fyChatInput" placeholder="输入消息…" style="flex:1;padding:10px;border-radius:10px;border:0"><button id="fyChatSend" style="background:#e879f9;color:#fff;border:0;border-radius:10px;padding:10px 14px">发送</button></div>';
+  document.body.append(btn,panel);
+  const msgs=panel.querySelector('#fyChatMsgs'),input=panel.querySelector('#fyChatInput');
+  function render(list){msgs.innerHTML=list.length?list.map(m=>'<div style="margin:8px 0;text-align:'+(m.from==='customer'?'right':'left')+'"><span style="display:inline-block;padding:8px 11px;border-radius:12px;background:'+(m.from==='customer'?'#7c3aed':'#26306e')+'">'+m.text.replace(/</g,'&lt;')+'</span></div>').join(''):'<div style="opacity:.8">你好，有什么想问店长的？穿线、球线、时间都可以问。</div>';msgs.scrollTop=msgs.scrollHeight;}
+  async function load(){try{const r=await fetch('/api/chat/messages?sessionId='+encodeURIComponent(sid));render((await r.json()).messages||[]);}catch(e){}}
+  btn.onclick=()=>{panel.style.display=panel.style.display==='none'?'flex':'none';load();};
+  panel.querySelector('#fyChatSend').onclick=async()=>{const text=input.value.trim();if(!text)return;input.value='';const name=document.getElementById('name')?.value||'顾客';const r=await fetch('/api/chat/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,name,text})});render((await r.json()).messages||[]);};
+  setInterval(()=>{if(panel.style.display!=='none')load();},3000);
+})();

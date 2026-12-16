@@ -393,6 +393,37 @@ app.post('/api/orders', async (req, res) => {
 
 /* ---------------- 页面 ---------------- */
 
+
+// ---- 顾客临时聊天 ----
+const chatSessions = new Map();
+function chatSession(id){ if(!chatSessions.has(id)) chatSessions.set(id,{id,name:'顾客',messages:[],updated:Date.now()}); return chatSessions.get(id); }
+app.post('/api/chat/messages',(req,res)=>{
+  const {sessionId,name,text}=req.body||{};
+  if(!sessionId||!text||String(text).trim().length>500) return res.status(400).json({error:'消息无效'});
+  const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30);
+  s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now();
+  res.json({ok:true,messages:s.messages});
+});
+app.get('/api/chat/messages',(req,res)=>{
+  const s=chatSessions.get(String(req.query.sessionId||''));
+  res.json({messages:s?s.messages:[]});
+});
+app.get('/api/chat/sessions',requireAdmin,(req,res)=>{
+  res.json({sessions:[...chatSessions.values()].sort((a,b)=>b.updated-a.updated)});
+});
+app.post('/api/chat/reply',requireAdmin,(req,res)=>{
+  const {sessionId,text}=req.body||{}; const s=chatSessions.get(String(sessionId||''));
+  if(!s||!text) return res.status(400).json({error:'无效'});
+  s.messages.push({from:'owner',text:String(text).trim().slice(0,500),time:Date.now()}); s.updated=Date.now();
+  res.json({ok:true,messages:s.messages});
+});
+app.get('/admin/chat',requireAdmin,(req,res)=>{
+  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>顾客聊天</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.s{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}.m{margin:6px 0}.owner{color:#7dd3fc}input{width:70%;padding:10px;border-radius:8px;border:0}button{padding:10px 14px;border-radius:8px;border:0;background:#e879f9;color:#fff}</style></head><body><h2>顾客聊天</h2><div id="list">加载中…</div><script>
+async function load(){const r=await fetch('/api/chat/sessions');const d=await r.json();document.getElementById('list').innerHTML=d.sessions.length?d.sessions.map(s=>'<div class="s"><b>'+s.name+'</b>'+s.messages.map(m=>'<div class="m '+(m.from==='owner'?'owner':'')+'">'+(m.from==='owner'?'我：':'顾客：')+m.text.replace(/</g,'&lt;')+'</div>').join('')+'<input id="i-'+s.id+'" placeholder="回复…"><button onclick="reply(\\''+s.id+'\\')">发送</button></div>').join(''):'暂无顾客消息';}
+async function reply(id){const t=document.getElementById('i-'+id).value;if(!t)return;await fetch('/api/chat/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,text:t})});load();}
+load();setInterval(load,5000);</script></body></html>`);
+});
+
 app.get(['/admin', '/admin/'], requireAdmin, (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.sendFile(path.join(__dirname, 'admin.html'));
