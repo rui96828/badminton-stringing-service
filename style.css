@@ -2140,3 +2140,4 @@ body,.info-card,.form-section{color:#f1f5ff}
 .brand-burst{padding:8px 12px}
 .brand-burst svg{display:block;width:54px;height:30px}
 .brand-burst{background:#fff!important;padding:6px 10px}.brand-burst img{display:block;height:34px;width:auto;max-width:120px;object-fit:contain}
+.brand-burst{background:transparent!important;box-shadow:none!important;padding:0!important}.brand-burst img{filter:drop-shadow(0 2px 10px rgba(255,255,255,.45))}
