@@ -85,8 +85,8 @@ function requireAdmin(req, res, next) {
             .send('后台未启用：请在环境变量中设置 ADMIN_PASSWORD 后重启服务。');
     }
     if (isAdminAuthed(req)) return next();
-    if (req.method === 'GET' && (req.path === '/admin' || req.path === '/admin.html')) {
-        return res.status(401).type('html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
+    if (req.method === 'GET' && ['/admin', '/admin/', '/admin.html'].includes(req.path)) {
+        return res.status(200).type('html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
     }
     return res.status(401).json({ error: '需要登录后才能操作。' });
 }
@@ -387,7 +387,7 @@ app.post('/api/orders', async (req, res) => {
 
 /* ---------------- 页面 ---------------- */
 
-app.get('/admin', requireAdmin, (req, res) => {
+app.get(['/admin', '/admin/'], requireAdmin, (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.sendFile(path.join(__dirname, 'admin.html'));
 });
