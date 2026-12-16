@@ -489,6 +489,8 @@
         const grommetTotal = rackets.reduce((s, r) => s + r.grommetPrice, 0);
         const stringTotal = rackets.reduce((s, r) => s + r.stringPrice, 0);
         const gripTotal = rackets.reduce((s, r) => s + r.gripPrice, 0);
+        const hasVoucher = document.querySelector('input[name="hasVoucher"]:checked')?.value === '有';
+        const voucherDiscount = hasVoucher ? Math.min(20, laborTotal) : 0;
         return {
             orderNumber: generateOrderNumber(),
             name: document.getElementById('name').value.trim(),
@@ -499,8 +501,8 @@
             pickupDate: document.getElementById('pickupDate').value,
             pickupTime: document.getElementById('pickupTime').value || '未指定',
             notes: document.getElementById('notes').value.trim() || '无',
-            laborTotal, grommetTotal, stringTotal, gripTotal,
-            totalAmount: laborTotal + grommetTotal + stringTotal + gripTotal,
+            laborTotal, grommetTotal, stringTotal, gripTotal, hasVoucher, voucherDiscount,
+            totalAmount: laborTotal + grommetTotal + stringTotal + gripTotal - voucherDiscount,
             paymentMethod: '取拍时当面结清',
             orderTime: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }),
         };
@@ -516,7 +518,7 @@
             ${racketSections}
             <h4>费用汇总</h4>
             <div class="review-section fee-section">
-                ${reviewRows([['穿线手工费', `¥${formatMoney(order.laborTotal)}`], ['护线管费用', `¥${formatMoney(order.grommetTotal)}`], ['球线费用', `¥${formatMoney(order.stringTotal)}`], ['手胶费用', `¥${formatMoney(order.gripTotal)}`]])}
+                ${reviewRows([['穿线手工费', `¥${formatMoney(order.laborTotal)}`], ['护线管费用', `¥${formatMoney(order.grommetTotal)}`], ['球线费用', `¥${formatMoney(order.stringTotal)}`], ['手胶费用', `¥${formatMoney(order.gripTotal)}`], ['穿线服务兑换券', order.hasVoucher ? `有，抵扣 ¥${formatMoney(order.voucherDiscount)}` : '没有']])}
                 <div class="review-row total-row"><span>总金额</span><strong>¥${formatMoney(order.totalAmount)}</strong></div>
             </div>`;
     }
@@ -552,6 +554,7 @@
             `取拍时间：${order.pickupDate} ${order.pickupTime}`, `备注：${order.notes}`, '',
             '【费用汇总】', `穿线手工费：¥${formatMoney(order.laborTotal)}`, `护线管费用：¥${formatMoney(order.grommetTotal)}`,
             `球线费用：¥${formatMoney(order.stringTotal)}`, `手胶费用：¥${formatMoney(order.gripTotal)}`,
+            `穿线服务兑换券：${order.hasVoucher ? `有，抵扣 ¥${formatMoney(order.voucherDiscount)}` : '没有'}`,
             `总金额：¥${formatMoney(order.totalAmount)}`,
             `付款方式：${order.paymentMethod}`,
         ].join('\n');
