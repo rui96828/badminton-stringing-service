@@ -389,7 +389,7 @@ app.post('/api/orders', async (req, res) => {
     const useVoucher = req.body.useVoucher===true || req.body.hasVoucher===true;
     const orderAccount = ensureLedger(customerAccounts.get(String(req.body.account||'')));
     if(useVoucher && (!orderAccount || orderAccount.voucherBalance<1)){
-        return res.status(400).json({ success:false, message:'你还没有可用的穿线券（满8次消费获得一张），请改选“不使用”后重新提交。' });
+        return res.status(400).json({ success:false, message:'你还没有可用的穿线券。解决方案：1）改选“不使用”按原价提交；2）如果你有实体券，请先微信联系店长，店长在后台给你加券后再提交；3）消费满8次会自动获得一张。' });
     }
     const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
     if (!accessKey) return res.status(500).json({ success: false, message: '订单发送未配置，请电话联系下单。' });
