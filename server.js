@@ -376,7 +376,7 @@ app.post('/api/orders', async (req, res) => {
     }
 
     processedOrders.add(orderNumber);
-    orderRecords.unshift({orderNumber,subject,message,rackets,time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500;
+    orderRecords.unshift({orderNumber,subject,message,rackets,account:req.body.account||'',time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500;
     let changed = false;
     for (const [key, count] of Object.entries(needed)) {
         const item = strings.find(s => s.key === key);
@@ -398,11 +398,12 @@ app.post('/api/orders', async (req, res) => {
 // ---- 顾客临时聊天 ----
 const chatSessions = new Map();
 const orderRecords = [];
+const customerAccounts = new Map();
 function chatSession(id){ if(!chatSessions.has(id)) chatSessions.set(id,{id,name:'顾客',messages:[],updated:Date.now()}); return chatSessions.get(id); }
 app.post('/api/chat/messages',(req,res)=>{
   const {sessionId,name,text}=req.body||{};
   if(!sessionId||!text||String(text).trim().length>500) return res.status(400).json({error:'消息无效'});
-  const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30); if(req.body.phone) s.phone=String(req.body.phone).replace(/\D/g,'').slice(0,11);
+  const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30); if(req.body.account) s.account=String(req.body.account).slice(0,40); if(req.body.phone) s.phone=String(req.body.phone).replace(/\D/g,'').slice(0,11);
   s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now();
   res.json({ok:true,messages:s.messages});
 });
@@ -427,6 +428,25 @@ load();setInterval(load,5000);</script></body></html>`);
 });
 
 
+
+
+app.post('/api/customer/register',(req,res)=>{
+ const username=String(req.body?.username||'').trim(),password=String(req.body?.password||''),name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,'');
+ if(username.length<3||password.length<6||name.length<2||!/^1\d{10}$/.test(phone)) return res.status(400).json({error:'请填写账号（至少3位）、密码（至少6位）、姓名和11位手机号'});
+ if(customerAccounts.has(username)) return res.status(409).json({error:'这个账号已被注册，请换一个或直接登录'});
+ const salt=crypto.randomBytes(8).toString('hex');
+ const hash=crypto.createHash('sha256').update(salt+password).digest('hex');
+ customerAccounts.set(username,{username,name,phone,salt,hash,created:Date.now()});
+ res.json({ok:true,username,name,phone});
+});
+app.post('/api/customer/account-login',(req,res)=>{
+ const username=String(req.body?.username||'').trim(),password=String(req.body?.password||'');
+ const a=customerAccounts.get(username);
+ if(!a||crypto.createHash('sha256').update(a.salt+password).digest('hex')!==a.hash) return res.status(401).json({error:'账号或密码不对'});
+ const orders=orderRecords.filter(o=>o.account===username||o.message.includes(a.phone));
+ const chats=[...chatSessions.values()].filter(c=>c.account===username||c.phone===a.phone);
+ res.json({ok:true,username,name:a.name,phone:a.phone,orders,chats});
+});
 
 app.post('/api/customer/login',(req,res)=>{
  const name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,'');

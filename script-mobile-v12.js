@@ -563,7 +563,7 @@
         try {
             const resp = await fetch('/api/orders', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
+                body: JSON.stringify({ account: localStorage.getItem('fy_account')||'', orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
             });
             const result = await resp.json();
             if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。');
@@ -1131,8 +1131,8 @@
   const msgs=panel.querySelector('#fyChatMsgs'),input=panel.querySelector('#fyChatInput');
   function render(list){msgs.innerHTML=list.length?list.map(m=>'<div style="margin:8px 0;text-align:'+(m.from==='customer'?'right':'left')+'"><span style="display:inline-block;padding:8px 11px;border-radius:12px;background:'+(m.from==='customer'?'#7c3aed':'#26306e')+'">'+m.text.replace(/</g,'&lt;')+'</span></div>').join(''):'<div style="opacity:.8">你好，有什么想问店长的？穿线、球线、时间都可以问。</div>';msgs.scrollTop=msgs.scrollHeight;}
   async function load(){try{const r=await fetch('/api/chat/messages?sessionId='+encodeURIComponent(sid));render((await r.json()).messages||[]);}catch(e){}}
-  btn.onclick=()=>{const n=document.getElementById('name')?.value.trim(),c=document.getElementById('contact')?.value.replace(/\D/g,'');if(!n||n.length<2||!/^1\d{10}$/.test(c||'')){alert('请先填写姓名和手机号，填写完整后才能联系店长。');document.getElementById(!n?'name':'contact').scrollIntoView({behavior:'smooth',block:'center'});return;}panel.style.display=panel.style.display==='none'?'flex':'none';load();};
-  panel.querySelector('#fyChatSend').onclick=async()=>{const text=input.value.trim();if(!text)return;input.value='';const name=document.getElementById('name')?.value||'顾客';const r=await fetch('/api/chat/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,name,phone:document.getElementById('contact')?.value||'',text})});render((await r.json()).messages||[]);};
+  btn.onclick=()=>{if(!localStorage.getItem('fy_account')){alert('请先注册并登录账号，登录后才能联系店长。');return;}panel.style.display=panel.style.display==='none'?'flex':'none';load();};
+  panel.querySelector('#fyChatSend').onclick=async()=>{const text=input.value.trim();if(!text)return;input.value='';const name=document.getElementById('name')?.value||'顾客';const r=await fetch('/api/chat/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,name,phone:localStorage.getItem('fy_phone')||'',account:localStorage.getItem('fy_account')||'',text})});render((await r.json()).messages||[]);};
   setInterval(()=>{if(panel.style.display!=='none'&&document.activeElement!==input)load();},4000);
 })();
 
@@ -1142,15 +1142,16 @@
  btn.style.cssText='position:fixed;right:16px;bottom:140px;z-index:9999;background:#26306e;color:#fff;border:1px solid #7c6cff;border-radius:999px;padding:11px 15px;font-size:15px';
  const panel=document.createElement('div');
  panel.style.cssText='display:none;position:fixed;inset:8% 4%;z-index:10000;background:#141a3d;color:#fff;border:1px solid #7c6cff;border-radius:16px;padding:16px;overflow:auto';
- panel.innerHTML='<h3>顾客登录</h3><p>用下单时的姓名和手机号登录，查看历史订单与聊天记录。</p><input id="fyLoginName" placeholder="姓名" style="width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><input id="fyLoginPhone" placeholder="手机号" inputmode="numeric" style="width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><button id="fyLoginBtn" style="background:#e879f9;color:#fff;border:0;border-radius:10px;padding:11px 18px">登录查看</button> <button id="fyLoginClose" style="background:#333;color:#fff;border:0;border-radius:10px;padding:11px 18px">关闭</button><div id="fyLoginResult" style="white-space:pre-wrap;margin-top:14px;font-size:14px;line-height:1.6"></div>';
+ panel.innerHTML='<h3>顾客账号</h3><p>先注册账号，再登录查看历史订单、聊天记录，并和店长聊天。</p><input id="fyLoginUser" placeholder="账号" style="width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><input id="fyLoginPass" type="password" placeholder="密码（至少6位）" style="width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><input id="fyLoginName" placeholder="姓名" style="width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><input id="fyLoginPhone" placeholder="手机号" inputmode="numeric" style="width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><button id="fyLoginBtn" style="background:#e879f9;color:#fff;border:0;border-radius:10px;padding:11px 18px">登录</button> <button id="fyRegisterBtn" style="background:#22d3ee;color:#fff;border:0;border-radius:10px;padding:11px 18px">注册账号</button> <button id="fyLoginClose" style="background:#333;color:#fff;border:0;border-radius:10px;padding:11px 18px">关闭</button><div id="fyLoginResult" style="white-space:pre-wrap;margin-top:14px;font-size:14px;line-height:1.6"></div>';
  document.body.append(btn,panel);
  btn.onclick=()=>{panel.style.display='block';panel.querySelector('#fyLoginName').value=document.getElementById('name')?.value||'';panel.querySelector('#fyLoginPhone').value=document.getElementById('contact')?.value||'';};
  panel.querySelector('#fyLoginClose').onclick=()=>panel.style.display='none';
  panel.querySelector('#fyLoginBtn').onclick=async()=>{
-  const name=panel.querySelector('#fyLoginName').value.trim(),phone=panel.querySelector('#fyLoginPhone').value.trim();
-  const r=await fetch('/api/customer/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone})});
+  const username=panel.querySelector('#fyLoginUser').value.trim(),password=panel.querySelector('#fyLoginPass').value;
+  const r=await fetch('/api/customer/account-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
   const d=await r.json();const box=panel.querySelector('#fyLoginResult');
-  if(!r.ok){box.textContent=d.error||'登录失败';return;}
+  if(!r.ok){box.textContent=d.error||'登录失败';return;}localStorage.setItem('fy_account',d.username);localStorage.setItem('fy_phone',d.phone);
   box.textContent='你好，'+d.name+'\n\n【历史订单 '+d.orders.length+' 条】\n'+(d.orders.map(o=>o.message).join('\n---\n')||'暂无订单')+'\n\n【聊天记录 '+d.chats.length+' 段】\n'+(d.chats.map(c=>c.messages.map(m=>(m.from==='owner'?'店长：':'我：')+m.text).join('\n')).join('\n---\n')||'暂无聊天');
  };
+ panel.querySelector('#fyRegisterBtn').onclick=async()=>{const username=panel.querySelector('#fyLoginUser').value.trim(),password=panel.querySelector('#fyLoginPass').value,name=panel.querySelector('#fyLoginName').value.trim(),phone=panel.querySelector('#fyLoginPhone').value.trim();const r=await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,name,phone})});const d=await r.json();panel.querySelector('#fyLoginResult').textContent=r.ok?'注册成功，请点登录。':(d.error||'注册失败');};
 })();
