@@ -249,9 +249,15 @@ app.get('/admin', requireAdmin, (req, res) => {
 app.get('/admin.html', requireAdmin, (req, res) => res.redirect('/admin'));
 app.use('/content-backups', (req, res) => res.status(404).type('text/plain').send('Not found'));
 
-app.use(express.static(__dirname, { dotfiles: 'ignore' }));
+app.use(express.static(__dirname, {
+    dotfiles: 'ignore',
+    setHeaders(res, filePath) {
+        if (/\.(html|js|css)$/.test(filePath)) res.set('Cache-Control', 'no-cache');
+    },
+}));
 
 app.get('*', (req, res) => {
+    res.set('Cache-Control', 'no-store');
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
