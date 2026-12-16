@@ -569,7 +569,7 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
                 body: JSON.stringify({ account: localStorage.getItem('fy_account')||'', orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
             });
             const result = await resp.json();
-            if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。');
+            if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。'); if(result.consumptionCount) alert('这是你第 '+result.consumptionCount+' 次消费'+(result.voucherEarned?'，恭喜获得一张穿线券！':'，满8次可兑换一张穿线券'));
             closeModal(orderReviewModal); showSuccess(order.orderNumber); pendingOrder = null;
         } catch (error) {
             closeModal(orderReviewModal); showError(error.message || '网络连接失败，请检查网络后重试。');
@@ -1162,3 +1162,24 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
 
 // fy_check_deleted 后台删除后需重新注册
 (async()=>{const u=localStorage.getItem('fy_account');if(!u)return;try{const d=await(await fetch('/api/customer/exists?username='+encodeURIComponent(u))).json();if(!d.exists){['fy_account','fy_token','fy_name','fy_phone','fy_chat_id'].forEach(k=>localStorage.removeItem(k));alert('你的顾客信息已被店长删除，请重新注册。');}}catch(e){}})();
+
+// 顾客注册门禁
+(function(){
+ if(localStorage.getItem('fy_account'))return;
+ const ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(5,8,30,.96);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px';
+ ov.innerHTML='<div style="width:min(380px,92vw);background:#141a3d;border:1px solid #7c6cff;border-radius:18px;padding:22px"><h3>欢迎来到锋羽工作室</h3><p>请先注册或登录后进入网站。请保存好你的姓名、电话和密码，下次登录要用。</p><input id="fyGateName" placeholder="姓名" style="width:100%;padding:12px;margin:7px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><input id="fyGatePhone" placeholder="电话" inputmode="numeric" style="width:100%;padding:12px;margin:7px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><input id="fyGatePass" type="password" placeholder="密码（至少6位）" style="width:100%;padding:12px;margin:7px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box"><button id="fyGateRegister" style="background:#22d3ee;color:#fff;border:0;border-radius:10px;padding:12px 18px;margin-right:8px">注册进入</button><button id="fyGateLogin" style="background:#e879f9;color:#fff;border:0;border-radius:10px;padding:12px 18px">登录进入</button><div id="fyGateMsg" style="margin-top:12px;color:#fda4af"></div></div>';
+ document.body.appendChild(ov);
+ async function go(register){
+  const name=ov.querySelector('#fyGateName').value.trim(),phone=ov.querySelector('#fyGatePhone').value.trim(),password=ov.querySelector('#fyGatePass').value;
+  const url=register?'/api/customer/register':'/api/customer/account-login';
+  const body=register?{name,phone,password}:{username:phone,password};
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){ov.querySelector('#fyGateMsg').textContent=d.error||'失败，请重试';return;}
+  localStorage.setItem('fy_account',phone);localStorage.setItem('fy_name',register?name:d.name);localStorage.setItem('fy_phone',phone);
+  alert('请保存好你的姓名、电话和密码，下次登录要用。');ov.remove();
+ }
+ ov.querySelector('#fyGateRegister').onclick=()=>go(true);
+ ov.querySelector('#fyGateLogin').onclick=()=>go(false);
+})();

@@ -404,7 +404,7 @@ app.post('/api/orders', async (req, res) => {
         try { await saveConfig(cfg, 'chore: 订单 ' + orderNumber + ' 自动扣减库存'); }
         catch (err) { console.error('订单扣减库存保存失败:', err); }
     }
-    res.json({ success: true });
+    const phoneMatch=message.match(/1\d{10}/); const custPhone=req.body.account||(phoneMatch?phoneMatch[0]:''); const count=orderRecords.filter(o=>o.account===custPhone||o.message.includes(custPhone)).length; res.json({ success: true, consumptionCount:count, voucherEarned:count>0&&count%8===0 });
 });
 
 /* ---------------- 页面 ---------------- */
