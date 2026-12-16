@@ -185,6 +185,7 @@
         const modelInput = card.querySelector('[data-field="stringModel"]');
         modelInput.value = option.name;
         modelInput.readOnly = true;
+        card.querySelector('[data-role="string-model-label"]').innerHTML = '球线品牌/型号 <span class="required">*</span>';
         card.querySelector('[data-role="string-model-hint"]').textContent =
             `已选择 ${option.name}，¥${option.price} / 条${option.stock === null ? '。' : `，现货 ${option.stock} 包/套。`}`;
         clearCardError(card, 'stringModel');
@@ -264,7 +265,7 @@
             <h3>🏸 第 ${num} 支球拍</h3>
             <div class="form-group"><label>球拍品牌/型号 <span class="required">*</span></label><input type="text" data-field="racketModel" placeholder="如：YONEX 天斧100ZZ、李宁 风刃900" required><span class="racket-error" data-error-for="racketModel"></span></div>
             <div class="form-group"><label>球线来源 <span class="required">*</span></label><div class="radio-group"><label class="radio-label"><input type="radio" name="stringSource_${index}" value="self" data-role="string-source" required>自带球线</label><label class="radio-label"><input type="radio" name="stringSource_${index}" value="provided" data-role="string-source" required>需要提供球线</label></div><span class="racket-error" data-error-for="stringSource"></span></div>
-            <div class="form-group"><label>球线品牌/型号 <span class="required">*</span></label><input type="text" data-field="stringModel" placeholder="请先选择球线来源" required><span class="racket-error" data-error-for="stringModel"></span><small class="hint" data-role="string-model-hint">自带线请填写型号；需要提供请在弹窗选择。</small></div>
+            <div class="form-group"><label data-role="string-model-label">球线品牌/型号 <span class="required">*</span></label><input type="text" data-field="stringModel" placeholder="请先选择球线来源" required><span class="racket-error" data-error-for="stringModel"></span><small class="hint" data-role="string-model-hint">自带线请填写型号；需要提供请在弹窗选择。</small></div>
             <div class="form-group"><label>是否需要更换护线管 <span class="required">*</span></label><div class="radio-group grommet-options">${grommetRadioOptions(index)}</div><span class="racket-error" data-error-for="grommet"></span><div class="grommet-tip">${NOTICES.grommetTip || ''}</div></div>
             <div class="form-group grip-form-group"><label>是否需要更换手胶 <span class="required">*</span></label><div class="radio-group"><label class="radio-label"><input type="radio" name="gripNeeded_${index}" value="no" data-role="grip-needed" required>不需要</label><label class="radio-label"><input type="radio" name="gripNeeded_${index}" value="yes" data-role="grip-needed" required>需要购买手胶</label></div><span class="racket-error" data-error-for="gripNeeded"></span><small class="grip-summary" data-role="grip-summary">请选择是否需要手胶。</small></div>
             <div class="form-group"><label>穿线磅数 (lbs) <span class="required">*</span></label><div class="tension-dual-row"><div class="tension-item"><span class="tension-label">横线</span><input type="number" data-field="tensionHorizontal" placeholder="如：25" min="16" max="35" step="0.5" required><span class="tension-suffix">lbs</span></div><span class="tension-sep">×</span><div class="tension-item"><span class="tension-label">竖线</span><input type="number" data-field="tensionVertical" placeholder="如：24" min="16" max="35" step="0.5" required><span class="tension-suffix">lbs</span></div></div><span class="racket-error" data-error-for="tension"></span><small class="hint">建议范围 20-30 磅，横线通常比竖线高 1-2 磅。</small></div>
@@ -274,8 +275,10 @@
     function resetCardForOwnString(card) {
         delete card.dataset.providedString;
         const mi = card.querySelector('[data-field="stringModel"]');
-        mi.readOnly = false; mi.value = ''; mi.placeholder = '如：YONEX BG80、胜利 VBS63';
-        card.querySelector('[data-role="string-model-hint"]').textContent = '自带球线必须填写品牌与型号。';
+        mi.readOnly = false; mi.value = ''; mi.required = true; mi.placeholder = '必填：品牌、型号、颜色，如 YONEX BG80 白色';
+        card.querySelector('[data-role="string-model-label"]').innerHTML = '自带球线详情 <span class="required">*</span>';
+        card.querySelector('[data-role="string-model-hint"]').textContent = '选择自带球线时，必须填写球线详情（品牌、型号、颜色等）。';
+        mi.focus();
     }
 
     function openStringModal(index) {
@@ -312,6 +315,14 @@
                 }
             });
             const src = card.querySelector('input[data-role="string-source"]:checked');
+            if (src && src.value === 'self') {
+                const detail = card.querySelector('[data-field="stringModel"]');
+                if (detail.value.trim().length < 2) {
+                    allValid = false;
+                    setCardError(card, 'stringModel', '选择自带球线时，必须填写球线详情（品牌、型号、颜色等）');
+                    detail.classList.add('error');
+                }
+            }
             if (!src) {
                 allValid = false; setCardError(card, 'stringSource', '请选择这支球拍的球线来源');
                 card.querySelectorAll('input[data-role="string-source"]').forEach(r => r.classList.add('error'));
