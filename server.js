@@ -595,6 +595,15 @@ app.get(['/admin', '/admin/'], requireAdmin, (req, res) => {
 app.get('/admin.html', requireAdmin, (req, res) => res.redirect('/admin'));
 app.use('/content-backups', (req, res) => res.status(404).type('text/plain').send('Not found'));
 
+
+app.use((req,res,next)=>{
+ if(req.path.startsWith('/admin')||req.path.startsWith('/api/admin'))return next();
+ if(req.method==='GET'&&(req.path==='/'||req.path==='/index.html')){
+  return res.set('Content-Type','text/html; charset=utf-8').send('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>锋羽工作室</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0b1026,#1e2560);color:#fff;font-family:sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:28px;line-height:1.5}p{font-size:17px;line-height:1.8;opacity:.9}</style></head><body><div><h1>非常抱歉</h1><p>锋羽穿线预约网站正在维护中<br>网站维护完成后，微信朋友圈会通知大家</p></div></body></html>');
+ }
+ next();
+});
+
 app.use(express.static(__dirname, {
     dotfiles: 'ignore',
     setHeaders(res, filePath) {
