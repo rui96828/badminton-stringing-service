@@ -2111,3 +2111,11 @@ body,.info-card,.form-section{color:#f1f5ff}
 #stringModal .choice-card.featured-string{background:linear-gradient(145deg,rgba(30,41,82,.94),rgba(49,24,84,.92));border-color:rgba(232,121,249,.8)}
 #stringModal .choice-card.wheel-selected{outline:2.5px solid #e879f9;outline-offset:2px;box-shadow:0 0 18px rgba(232,121,249,.85),0 0 34px rgba(34,211,238,.6),inset 0 0 18px rgba(139,92,246,.45);animation:neonPulse 1.4s ease-in-out infinite}
 @keyframes neonPulse{0%,100%{outline-color:#e879f9}50%{outline-color:#22d3ee}}
+
+/* 球拍卡片深色修复 */
+.racket-card{background:linear-gradient(155deg,rgba(30,41,82,.95),rgba(49,24,84,.93))!important;border:1px solid rgba(129,140,248,.5)!important;color:#f1f5ff!important}
+.racket-card>h3,.racket-card label,.racket-card .form-group>label{color:#fff!important}
+.racket-card .hint{color:#c7d2fe!important}
+.racket-card .choice-card,.racket-card .radio-option,.racket-card .option-label{background:rgba(15,23,42,.75)!important;border:1.5px solid rgba(103,232,249,.45)!important;color:#f1f5ff!important}
+.racket-card .choice-card:has(input:checked){border-color:#e879f9!important;box-shadow:0 0 16px rgba(232,121,249,.65)}
+.racket-card .tension-tip,.racket-card .tip-box{background:rgba(6,78,59,.55)!important;color:#d1fae5!important;border-color:rgba(52,211,153,.5)!important}
