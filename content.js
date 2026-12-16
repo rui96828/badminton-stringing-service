@@ -69,11 +69,11 @@ window.SITE_CONFIG = {
                     "万金油",
                     "推荐"
                 ],
-                "featured": true,
+                "featured": false,
                 "recommended": true,
                 "stock": 10,
                 "lowStockThreshold": 3,
-                "color": ""
+                "color": "白色"
             },
             {
                 "key": "xb63",
@@ -86,7 +86,7 @@ window.SITE_CONFIG = {
                 "recommended": true,
                 "stock": 7,
                 "lowStockThreshold": 3,
-                "color": ""
+                "color": "薰衣草色，粉红色，白色，红色"
             },
             {
                 "key": "bg80",
@@ -99,7 +99,7 @@ window.SITE_CONFIG = {
                 "recommended": true,
                 "stock": 3,
                 "lowStockThreshold": 3,
-                "color": ""
+                "color": "黄色 白色"
             },
             {
                 "key": "bg80power",
@@ -112,12 +112,12 @@ window.SITE_CONFIG = {
                 "recommended": false,
                 "stock": 2,
                 "lowStockThreshold": 3,
-                "color": ""
+                "color": "白色"
             },
             {
                 "key": "liningN65",
                 "name": "李宁 N65",
-                "price": 36,
+                "price": 32,
                 "desc": "",
                 "tip": "",
                 "badges": [],
@@ -138,7 +138,7 @@ window.SITE_CONFIG = {
                 "recommended": false,
                 "stock": 1,
                 "lowStockThreshold": 3,
-                "color": ""
+                "color": "黄色"
             },
             {
                 "key": "ex63",
@@ -164,20 +164,33 @@ window.SITE_CONFIG = {
                 "recommended": false,
                 "stock": 4,
                 "lowStockThreshold": 3,
-                "color": ""
+                "color": "黄色"
             },
             {
                 "key": "js63",
                 "name": "熏风 JS63",
                 "price": 24,
-                "desc": "",
+                "desc": "日产球线，高弹，音效，高性价比",
                 "tip": "",
                 "badges": [],
                 "featured": false,
                 "recommended": false,
-                "stock": null,
+                "stock": 2,
                 "lowStockThreshold": 3,
                 "color": ""
+            },
+            {
+                "key": "custom1797401180421",
+                "name": "Yonex BG66 Ultimax",
+                "price": 30,
+                "color": "白色",
+                "stock": 3,
+                "lowStockThreshold": 3,
+                "desc": "高弹，音效",
+                "tip": "",
+                "badges": [],
+                "featured": false,
+                "recommended": false
             }
         ],
         "grips": [
