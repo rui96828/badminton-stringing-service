@@ -1159,3 +1159,6 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
  panel.querySelector('#fyRegisterBtn').onclick=async()=>{const password=panel.querySelector('#fyLoginPass').value,name=panel.querySelector('#fyLoginName').value.trim(),phone=panel.querySelector('#fyLoginPhone').value.trim(),username=phone;const r=await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,name,phone})});const d=await r.json();panel.querySelector('#fyLoginResult').textContent=r.ok?'注册成功，请点登录。':(d.error||'注册失败');};
 })();
 
+
+// fy_check_deleted 后台删除后需重新注册
+(async()=>{const u=localStorage.getItem('fy_account');if(!u)return;try{const d=await(await fetch('/api/customer/exists?username='+encodeURIComponent(u))).json();if(!d.exists){['fy_account','fy_token','fy_name','fy_phone','fy_chat_id'].forEach(k=>localStorage.removeItem(k));alert('你的顾客信息已被店长删除，请重新注册。');}}catch(e){}})();

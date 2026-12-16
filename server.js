@@ -445,6 +445,7 @@ load();setInterval(load,5000);</script></body></html>`);
 
 
 
+app.get('/api/customer/exists',(req,res)=>res.json({exists:customerAccounts.has(String(req.query.username||''))}));
 app.post('/api/customer/register',(req,res)=>{
  const name=String(req.body?.name||'').trim(),phone=String(req.body?.phone||'').replace(/\D/g,''),password=String(req.body?.password||''),username=String(req.body?.username||phone).trim();
  if(password.length<6||name.length<2||!/^1\d{10}$/.test(phone)) return res.status(400).json({error:'请填写名字、11位电话和密码（至少6位）'});
