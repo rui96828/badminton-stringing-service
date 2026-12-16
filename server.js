@@ -5,7 +5,6 @@
  */
 
 const express = require('express');
-const nodemailer = require('nodemailer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -392,18 +391,7 @@ app.post('/api/orders', async (req, res) => {
     if(useVoucher && (!orderAccount || orderAccount.voucherBalance<1)){
         return res.status(400).json({ success:false, message:'你还没有可用的穿线券。解决方案：1）改选“不使用”按原价提交；2）如果你有实体券，请先微信联系店长，店长在后台给你加券后再提交；3）消费满8次会自动获得一张。' });
     }
-    try {
-        if(process.env.QQ_SMTP_USER && process.env.QQ_SMTP_PASS){
-            const transporter=nodemailer.createTransport({host:'smtp.qq.com',port:465,secure:true,auth:{user:process.env.QQ_SMTP_USER,pass:process.env.QQ_SMTP_PASS}});
-            await transporter.sendMail({from:process.env.QQ_SMTP_USER,to:'3114354665@qq.com',subject,text:message});
-        } else {
-            const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
-            const resp=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:accessKey,subject,from_name:'羽毛球穿线预约系统',botcheck:'',message}),signal:AbortSignal.timeout(15000)});
-            const result=await resp.json().catch(()=>({}));
-            if(!result.success)console.error('订单邮件发送失败，订单仍保存',result.message||resp.status);
-        }
-    } catch(err){ console.error('订单邮件发送失败，订单仍保存',err.message); }
-
+    // 订单邮件由顾客浏览器直发 Web3Forms（Render免费版封SMTP端口，服务器直发也被Cloudflare拦）；此处只保存订单
     processedOrders.add(orderNumber);
     orderRecords.unshift({orderNumber,subject,message,rackets,account:req.body.account||'',time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500; saveCustomerData();
     let changed = false;
@@ -563,7 +551,7 @@ app.get('/admin/records',requireAdmin,(req,res)=>{
  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>订单记录</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.c{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0;white-space:pre-wrap;word-break:break-word}button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:8px 12px}h2{margin-top:28px}</style></head><body><h1>订单记录</h1><div id="app">加载中…</div><script>
 const esc=s=>String(s).replace(/</g,'&lt;');
 async function load(){const d=await(await fetch('/api/admin/records')).json();
-document.getElementById('app').innerHTML='<h2>顾客订单 ('+d.orders.length+')</h2>'+(d.orders.map(o=>'<div class="c">'+esc(o.message)+'\\n<button onclick="del(\\'orders\\',\\''+o.orderNumber+'\\')">删除这条订单</button></div>').join('')||'暂无订单')async function del(t,id){if(!confirm('确定删除吗？'))return;await fetch('/api/admin/'+t+'/'+encodeURIComponent(id),{method:'DELETE'});load();}
+document.getElementById('app').innerHTML='<h2>顾客订单 ('+d.orders.length+')</h2>'+(d.orders.map(o=>'<div class="c">'+esc(o.message)+'\\n<button onclick="del(\\'orders\\',\\''+o.orderNumber+'\\')">删除这条订单</button></div>').join('')||'暂无订单');}async function del(t,id){if(!confirm('确定删除吗？'))return;await fetch('/api/admin/'+t+'/'+encodeURIComponent(id),{method:'DELETE'});load();}
 load();</script></body></html>`);
 });
 

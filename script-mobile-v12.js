@@ -569,7 +569,9 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
                 body: JSON.stringify({ useVoucher: order.hasVoucher, account: localStorage.getItem('fy_account')||'', orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
             });
             const result = await resp.json();
-            if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。'); if(result.consumptionCount) alert('这是你第 '+result.consumptionCount+' 次消费'+(result.voucherEarned?'，恭喜获得一张穿线券！':'，再消费 '+(8-result.consumptionCount%8)+' 次可获得一张穿线券')+'\n当前可用穿线券：'+(result.voucherBalance||0)+' 张');
+            if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。');
+            // 订单已保存；再由顾客浏览器直发一份邮件给店长（服务器发会被拦，浏览器发不会）
+            try { if(!result.duplicate) await fetch('https://api.web3forms.com/submit', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, from_name:'羽毛球穿线预约系统', message }) }); } catch(e) { console.warn('订单邮件发送失败，订单已保存', e); } if(result.consumptionCount) alert('这是你第 '+result.consumptionCount+' 次消费'+(result.voucherEarned?'，恭喜获得一张穿线券！':'，再消费 '+(8-result.consumptionCount%8)+' 次可获得一张穿线券')+'\n当前可用穿线券：'+(result.voucherBalance||0)+' 张');
             closeModal(orderReviewModal); showSuccess(order.orderNumber); pendingOrder = null;
         } catch (error) {
             closeModal(orderReviewModal); showError(error.message || '网络连接失败，请检查网络后重试。');
