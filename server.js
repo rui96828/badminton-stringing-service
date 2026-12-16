@@ -93,7 +93,7 @@ function requireAdmin(req, res, next) {
 
 function adminLoginPage(error) {
     return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9, user-scalable=no">
 <title>网站后台登录</title>
 <style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0f3d2e;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
 .card{background:#fff;border-radius:18px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
@@ -101,7 +101,7 @@ h1{font-size:21px;margin:0 0 6px;color:#123} p{color:#667;font-size:14px;margin:
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px;color:#234}
 input{width:100%;box-sizing:border-box;padding:13px 14px;font-size:16px;border:1.5px solid #cbd5d1;border-radius:10px}
 button{width:100%;margin-top:20px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#1a936f;border:0;border-radius:10px}
-.err{background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}</style></head>
+.err{background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}input,select,textarea{font-size:16px!important}</style></head>
 <body><form class="card" method="POST" action="/admin/login">
 <h1>🏸 网站后台登录</h1><p>锋羽工作室穿线服务</p>
 ${error ? `<div class="err">${error}</div>` : ''}
@@ -418,7 +418,7 @@ app.post('/api/chat/reply',requireAdmin,(req,res)=>{
   res.json({ok:true,messages:s.messages});
 });
 app.get('/admin/chat',requireAdmin,(req,res)=>{
-  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>顾客聊天</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.s{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}.m{margin:6px 0}.owner{color:#7dd3fc}input{width:70%;padding:10px;border-radius:8px;border:0}button{padding:10px 14px;border-radius:8px;border:0;background:#e879f9;color:#fff}</style></head><body><h2>顾客聊天</h2><div id="list">加载中…</div><script>
+  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9,maximum-scale=0.9,user-scalable=no"><title>顾客聊天</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.s{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}.m{margin:6px 0}.owner{color:#7dd3fc}input{width:70%;padding:10px;border-radius:8px;border:0}button{padding:10px 14px;border-radius:8px;border:0;background:#e879f9;color:#fff}</style></head><body><h2>顾客聊天</h2><div id="list">加载中…</div><script>
 async function load(){const r=await fetch('/api/chat/sessions');const d=await r.json();document.getElementById('list').innerHTML=d.sessions.length?d.sessions.map(s=>'<div class="s"><b>'+s.name+'</b>'+s.messages.map(m=>'<div class="m '+(m.from==='owner'?'owner':'')+'">'+(m.from==='owner'?'我：':'顾客：')+m.text.replace(/</g,'&lt;')+'</div>').join('')+'<input id="i-'+s.id+'" placeholder="回复…"><button onclick="reply(\\''+s.id+'\\')">发送</button></div>').join(''):'暂无顾客消息';}
 async function reply(id){const t=document.getElementById('i-'+id).value;if(!t)return;await fetch('/api/chat/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,text:t})});load();}
 load();setInterval(load,5000);</script></body></html>`);
