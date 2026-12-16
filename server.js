@@ -376,6 +376,7 @@ app.post('/api/orders', async (req, res) => {
     }
 
     processedOrders.add(orderNumber);
+    orderRecords.unshift({orderNumber,subject,message,rackets,time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500;
     let changed = false;
     for (const [key, count] of Object.entries(needed)) {
         const item = strings.find(s => s.key === key);
@@ -396,6 +397,7 @@ app.post('/api/orders', async (req, res) => {
 
 // ---- 顾客临时聊天 ----
 const chatSessions = new Map();
+const orderRecords = [];
 function chatSession(id){ if(!chatSessions.has(id)) chatSessions.set(id,{id,name:'顾客',messages:[],updated:Date.now()}); return chatSessions.get(id); }
 app.post('/api/chat/messages',(req,res)=>{
   const {sessionId,name,text}=req.body||{};
@@ -422,6 +424,20 @@ app.get('/admin/chat',requireAdmin,(req,res)=>{
 async function load(){const r=await fetch('/api/chat/sessions');const d=await r.json();document.getElementById('list').innerHTML=d.sessions.length?d.sessions.map(s=>'<div class="s"><b>'+s.name+'</b>'+s.messages.map(m=>'<div class="m '+(m.from==='owner'?'owner':'')+'">'+(m.from==='owner'?'我：':'顾客：')+m.text.replace(/</g,'&lt;')+'</div>').join('')+'<input id="i-'+s.id+'" placeholder="回复…"><button onclick="reply(\\''+s.id+'\\')">发送</button></div>').join(''):'暂无顾客消息';}
 async function reply(id){const t=document.getElementById('i-'+id).value;if(!t)return;await fetch('/api/chat/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,text:t})});load();}
 load();setInterval(load,5000);</script></body></html>`);
+});
+
+
+app.get('/api/admin/records',requireAdmin,(req,res)=>res.json({orders:orderRecords,chats:[...chatSessions.values()].sort((a,b)=>b.updated-a.updated)}));
+app.delete('/api/admin/orders/:id',requireAdmin,(req,res)=>{const i=orderRecords.findIndex(o=>o.orderNumber===req.params.id);if(i>=0)orderRecords.splice(i,1);res.json({ok:true});});
+app.delete('/api/admin/chats/:id',requireAdmin,(req,res)=>{chatSessions.delete(req.params.id);res.json({ok:true});});
+app.get('/admin/records',requireAdmin,(req,res)=>{
+ res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>订单与聊天记录</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.c{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0;white-space:pre-wrap;word-break:break-word}button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:8px 12px}h2{margin-top:28px}</style></head><body><h1>订单与聊天记录</h1><div id="app">加载中…</div><script>
+const esc=s=>String(s).replace(/</g,'&lt;');
+async function load(){const d=await(await fetch('/api/admin/records')).json();
+document.getElementById('app').innerHTML='<h2>顾客订单 ('+d.orders.length+')</h2>'+(d.orders.map(o=>'<div class="c">'+esc(o.message)+'\\n<button onclick="del(\\'orders\\',\\''+o.orderNumber+'\\')">删除这条订单</button></div>').join('')||'暂无订单')
++'<h2>聊天记录 ('+d.chats.length+')</h2>'+(d.chats.map(c=>'<div class="c"><b>'+esc(c.name)+'</b>\\n'+c.messages.map(m=>(m.from==='owner'?'我：':'顾客：')+esc(m.text)).join('\\n')+'\\n<button onclick="del(\\'chats\\',\\''+c.id+'\\')">删除这段聊天</button></div>').join('')||'暂无聊天');}
+async function del(t,id){if(!confirm('确定删除吗？'))return;await fetch('/api/admin/'+t+'/'+encodeURIComponent(id),{method:'DELETE'});load();}
+load();</script></body></html>`);
 });
 
 app.get(['/admin', '/admin/'], requireAdmin, (req, res) => {
