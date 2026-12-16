@@ -2103,3 +2103,11 @@ label,.form-group label{color:#e0e7ff}
 #stringModal .choice-card{box-shadow:none;will-change:transform,opacity}
 #stringModal .choice-card.scroll-glow{box-shadow:0 0 0 1.5px rgba(232,121,249,.7)}
 .header{backdrop-filter:none}
+
+/* 字体提亮 + 滑动选中霓虹描边 */
+body,.info-card,.form-section{color:#f1f5ff}
+.header-subtitle,.hint,.price-note,.address-note,.payment-note,.footer{color:#c7d2fe}
+#stringModal .choice-card small,#gripModal .choice-card small{color:#dbeafe}
+#stringModal .choice-card.featured-string{background:linear-gradient(145deg,rgba(30,41,82,.94),rgba(49,24,84,.92));border-color:rgba(232,121,249,.8)}
+#stringModal .choice-card.wheel-selected{outline:2.5px solid #e879f9;outline-offset:2px;box-shadow:0 0 18px rgba(232,121,249,.85),0 0 34px rgba(34,211,238,.6),inset 0 0 18px rgba(139,92,246,.45);animation:neonPulse 1.4s ease-in-out infinite}
+@keyframes neonPulse{0%,100%{outline-color:#e879f9}50%{outline-color:#22d3ee}}

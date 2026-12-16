@@ -342,6 +342,7 @@
             if (!cachedCards) cachedCards = [...body.querySelectorAll('.choice-card')];
             const center = body.scrollTop + body.clientHeight / 2;
             const half = body.clientHeight / 2;
+            let best = null, bestAbs = 99;
             for (const c of cachedCards) {
                 const offset = (c.offsetTop + c.offsetHeight / 2 - center) / half;
                 const clamped = offset < -1.15 ? -1.15 : offset > 1.15 ? 1.15 : offset;
@@ -349,6 +350,13 @@
                 const scale = 1 - Math.min(abs, 1) * 0.13;
                 c.style.transform = 'translateZ(0) rotateX(' + (clamped * -42).toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
                 c.style.opacity = (1 - Math.min(abs, 1) * 0.38).toFixed(2);
+                const input = c.querySelector('input[type=radio]');
+                if (input && !input.disabled && abs < bestAbs) { bestAbs = abs; best = c; }
+            }
+            if (best && bestAbs < 0.35) {
+                cachedCards.forEach(c => c.classList.toggle('wheel-selected', c === best));
+                const input = best.querySelector('input[type=radio]');
+                if (input && !input.checked) { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
             }
         }
         function requestWheel() { if (!ticking) { ticking = true; requestAnimationFrame(applyWheel); } }
