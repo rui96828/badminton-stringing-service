@@ -36,7 +36,8 @@ window.SITE_CONFIG = {
             {
                 "key": "none",
                 "name": "不需要更换",
-                "price": 0
+                "price": 0,
+                "short": ""
             },
             {
                 "key": "partial",
@@ -70,9 +71,8 @@ window.SITE_CONFIG = {
                 ],
                 "featured": true,
                 "recommended": true,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "stock": 10,
+                "lowStockThreshold": 3
             },
             {
                 "key": "xb63",
@@ -82,10 +82,9 @@ window.SITE_CONFIG = {
                 "tip": "线皇无需多言",
                 "badges": [],
                 "featured": false,
-                "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "recommended": true,
+                "stock": 7,
+                "lowStockThreshold": 3
             },
             {
                 "key": "bg80",
@@ -94,11 +93,10 @@ window.SITE_CONFIG = {
                 "desc": "",
                 "tip": "极致硬弹，暴力进攻",
                 "badges": [],
-                "featured": false,
-                "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "featured": true,
+                "recommended": true,
+                "stock": 3,
+                "lowStockThreshold": 3
             },
             {
                 "key": "bg80power",
@@ -109,9 +107,8 @@ window.SITE_CONFIG = {
                 "badges": [],
                 "featured": false,
                 "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "stock": 2,
+                "lowStockThreshold": 3
             },
             {
                 "key": "liningN65",
@@ -122,9 +119,8 @@ window.SITE_CONFIG = {
                 "badges": [],
                 "featured": false,
                 "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "stock": 0,
+                "lowStockThreshold": 3
             },
             {
                 "key": "liningNo1",
@@ -135,9 +131,8 @@ window.SITE_CONFIG = {
                 "badges": [],
                 "featured": false,
                 "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "stock": 1,
+                "lowStockThreshold": 3
             },
             {
                 "key": "ex63",
@@ -148,9 +143,8 @@ window.SITE_CONFIG = {
                 "badges": [],
                 "featured": false,
                 "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "stock": 11,
+                "lowStockThreshold": 3
             },
             {
                 "key": "ion63",
@@ -161,9 +155,8 @@ window.SITE_CONFIG = {
                 "badges": [],
                 "featured": false,
                 "recommended": false,
-                "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "stock": 4,
+                "lowStockThreshold": 3
             },
             {
                 "key": "js63",
@@ -175,8 +168,7 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3,
-                "color": ""
+                "lowStockThreshold": 3
             }
         ],
         "grips": [
