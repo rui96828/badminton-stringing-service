@@ -528,7 +528,7 @@ function saveCustomerData(){
    const plain=JSON.stringify({accounts:[...customerAccounts.values()],orders:orderRecords,chats:[...chatSessions.values()]});
    const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',dataKey(),iv);
    const enc=Buffer.concat([cipher.update(plain,'utf8'),cipher.final()]);
-   const payload=JSON.stringify({v:1,iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:enc.toString('base64')});
+   const payload=JSON.stringify({v:2,iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:enc.toString('base64')});
    await githubWriteFile('customers.enc',payload,'chore: 加密保存顾客数据');
   }catch(e){console.error('顾客数据保存失败',e.message);}
  },800);
@@ -537,7 +537,7 @@ async function loadCustomerData(){
  if(!GITHUB_SYNC)return;
  try{
   const f=await githubReadFile('customers.enc',GITHUB_CONTENT_BRANCH); if(!f)return;
-  const j=JSON.parse(f.text);
+  const j=JSON.parse(f.text); if(j.v!==2){console.log('旧顾客数据已重置');return;}
   const decipher=crypto.createDecipheriv('aes-256-gcm',dataKey(),Buffer.from(j.iv,'base64'));
   decipher.setAuthTag(Buffer.from(j.tag,'base64'));
   const plain=Buffer.concat([decipher.update(Buffer.from(j.data,'base64')),decipher.final()]).toString('utf8');
