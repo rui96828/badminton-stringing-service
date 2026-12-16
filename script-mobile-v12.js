@@ -1186,3 +1186,16 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
 
 // fy_autofill 自动填姓名手机号
 (function(){const n=localStorage.getItem('fy_name'),ph=localStorage.getItem('fy_phone');const ne=document.getElementById('name'),ce=document.getElementById('contact');if(ne&&n&&!ne.value)ne.value=n;if(ce&&ph&&!ce.value)ce.value=ph;})();
+
+// 返回键
+(function(){
+ const b=document.createElement('button');b.textContent='← 返回';
+ b.style.cssText='position:fixed;top:14px;right:14px;z-index:30000;background:#26306e;color:#fff;border:1px solid #7c6cff;border-radius:999px;padding:9px 14px;font-size:15px';
+ b.onclick=()=>{
+  let closed=false;
+  document.querySelectorAll('div').forEach(d=>{if(d.style&&d.style.position==='fixed'&&d.style.display!=='none'&&d!==b&&d.querySelector&&d.querySelector('input')){d.style.display='none';closed=true;}});
+  document.querySelectorAll('.modal,.modal-overlay,[class*=modal]').forEach(m=>{if(m.style.display!=='none'&&getComputedStyle(m).display!=='none'){m.style.display='none';closed=true;}});
+  if(!closed&&history.length>1)history.back(); else if(!closed)window.scrollTo({top:0,behavior:'smooth'});
+ };
+ document.body.appendChild(b);
+})();
