@@ -537,6 +537,26 @@ app.post('/api/customer/login',(req,res)=>{
  res.json({ok:true,name,phone,orders,chats});
 });
 
+
+app.get('/admin/stats',requireAdmin,(req,res)=>{
+ const amt=o=>{const m=String(o.message||'').match(/(?:总价|合计|总计|应付)[^\d¥]*¥?\s*(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
+ const now=new Date();const day=864e5;
+ const sum=list=>list.reduce((a,o)=>a+amt(o),0);
+ const today=orderRecords.filter(o=>now-o.time<day),week=orderRecords.filter(o=>now-o.time<7*day),month=orderRecords.filter(o=>now-o.time<30*day);
+ const rackets=orderRecords.reduce((a,o)=>a+(o.rackets||1),0);
+ const vouchers=[...customerAccounts.values()].reduce((a,c)=>a+(c.voucherBalance||0),0);
+ const card=(t,v)=>'<div style="background:#1b2350;border-radius:14px;padding:18px;margin:10px 0"><div style="opacity:.8">'+t+'</div><div style="font-size:30px;font-weight:bold;margin-top:6px">'+v+'</div></div>';
+ res.set('Content-Type','text/html; charset=utf-8').send('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>营业统筹</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}</style></head><body><h1>📊 营业统筹</h1>'
+ +card('今日订单 / 营业额',today.length+' 单 · ¥'+sum(today))
+ +card('近7天订单 / 营业额',week.length+' 单 · ¥'+sum(week))
+ +card('近30天订单 / 营业额',month.length+' 单 · ¥'+sum(month))
+ +card('总订单 / 总营业额',orderRecords.length+' 单 · ¥'+sum(orderRecords))
+ +card('总穿线拍数',rackets+' 支')
+ +card('顾客总数',customerAccounts.size+' 人')
+ +card('未使用穿线券',vouchers+' 张')
+ +'<p style="opacity:.7">营业额按订单总价统计；新订单会自动计入。</p></body></html>');
+});
+
 app.get('/api/admin/records',requireAdmin,(req,res)=>res.json({orders:orderRecords,chats:[...chatSessions.values()].sort((a,b)=>b.updated-a.updated)}));
 app.delete('/api/admin/orders/:id',requireAdmin,(req,res)=>{const i=orderRecords.findIndex(o=>o.orderNumber===req.params.id);if(i>=0)orderRecords.splice(i,1);saveCustomerData();res.json({ok:true});});
 app.delete('/api/admin/chats/:id',requireAdmin,(req,res)=>{chatSessions.delete(req.params.id);saveCustomerData();res.json({ok:true});});
