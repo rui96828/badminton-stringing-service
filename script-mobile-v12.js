@@ -257,7 +257,7 @@
             const firstError = form.querySelector('.error');
             const msgs = Array.from(form.querySelectorAll('.error-msg, .racket-error')).map(e => e.textContent.trim()).filter(Boolean);
             if (msgs.length) alert('还不能提交：\n' + msgs.join('\n'));
-            if (firstError) { firstError.scrollIntoView({ behavior: 'smooth', block: 'center' }); firstError.focus(); }
+            if (firstError) { firstError.scrollIntoView({ behavior: 'smooth', block: 'center' }); /* 不聚焦，避免页面放大 */ }
             return;
         }
         pendingOrder = buildOrderData();
@@ -535,7 +535,7 @@
         if (!['dropoffDate','dropoffTime','pickupDate','pickupTime'].every(fn => validateField(fn)) || !validateDropoffFuture() || !validatePickupInterval()) {
             closeModal(orderReviewModal); pendingOrder = null;
             const fe = form.querySelector('.error');
-            if (fe) { fe.scrollIntoView({ behavior: 'smooth', block: 'center' }); fe.focus(); }
+            if (fe) { fe.scrollIntoView({ behavior: 'smooth', block: 'center' }); /* 不聚焦 */ }
             return;
         }
         confirmSubmitBtn.disabled = true; confirmSubmitBtn.textContent = '提交中...'; setLoading(true);
