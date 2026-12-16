@@ -999,9 +999,13 @@
             if (now - lastFire < 150) return;
             lastFire = now;
             addRipple(e.clientX, e.clientY);
-            [['YONEX','yonex'],['VICTOR','victor'],['李宁 LI-NING','lining']].forEach(function(b,i){
+            var brandIcons=[
+              ['<svg viewBox="0 0 60 32"><path d="M6 26 L20 6 L34 26 Z" fill="#fff"/><path d="M26 26 L40 6 L54 26 Z" fill="#7dd3fc"/></svg>','yonex'],
+              ['<svg viewBox="0 0 60 32"><path d="M8 4 L30 28 L52 4 L42 4 L30 18 L18 4 Z" fill="#fff"/></svg>','victor'],
+              ['<svg viewBox="0 0 60 32"><path d="M6 24 Q30 2 56 8 Q34 12 22 28 Q12 30 6 24Z" fill="#fff"/></svg>','lining']];
+            brandIcons.forEach(function(b,i){
                 var el=document.createElement('span');
-                el.className='brand-burst '+b[1]; el.textContent=b[0];
+                el.className='brand-burst '+b[1]; el.innerHTML=b[0];
                 var angle=(Math.PI*2/3)*i-Math.PI/2, dist=78+Math.random()*36;
                 el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px';
                 el.style.setProperty('--dx',(Math.cos(angle)*dist)+'px');

@@ -2135,3 +2135,7 @@ body,.info-card,.form-section{color:#f1f5ff}
 .brand-burst.victor{background:linear-gradient(90deg,#111,#e60012);box-shadow:0 0 18px rgba(230,0,18,.8)}
 .brand-burst.lining{background:linear-gradient(90deg,#c8102e,#ff6b35);box-shadow:0 0 18px rgba(255,107,53,.85)}
 @keyframes brandBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.55) rotate(0deg)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot))}}
+
+/* 点击迸发图形标志 */
+.brand-burst{padding:8px 12px}
+.brand-burst svg{display:block;width:54px;height:30px}
