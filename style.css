@@ -2078,3 +2078,6 @@ body.modal-open {
 /* 120Hz 滑动优化 */
 #stringModal .choice-card{transition:none;contain:layout paint;transform:translateZ(0)}
 .string-particle{will-change:transform,opacity}
+
+/* 首尾卡片可滑到正中 */
+#stringModal .string-options{padding-top:16dvh;padding-bottom:34dvh}
