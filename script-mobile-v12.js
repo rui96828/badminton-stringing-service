@@ -1125,7 +1125,7 @@
   const btn=document.createElement('button');btn.textContent='💬 咨询店长';
   btn.style.cssText='position:fixed;right:16px;bottom:88px;z-index:9999;background:linear-gradient(135deg,#22d3ee,#e879f9);color:#fff;border:0;border-radius:999px;padding:12px 16px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4)';
   const panel=document.createElement('div');
-  panel.style.cssText='display:none;position:fixed;right:12px;bottom:140px;z-index:9999;width:min(340px,92vw);height:430px;background:#141a3d;color:#fff;border:1px solid #7c6cff;border-radius:16px;overflow:hidden;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.5)';
+  panel.style.cssText='display:none;position:fixed;right:12px;bottom:150px;z-index:10002;width:min(340px,92vw);height:min(430px,62vh);background:#141a3d;color:#fff;border:1px solid #7c6cff;border-radius:16px;overflow:hidden;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.5)';
   panel.innerHTML='<div style="padding:12px;background:#1e2560;font-weight:bold">锋羽工作室 · 专属咨询</div><div id="fyChatMsgs" style="flex:1;overflow:auto;padding:12px;font-size:14px"></div><div style="display:flex;gap:8px;padding:10px"><input id="fyChatInput" placeholder="输入消息…" style="flex:1;padding:10px;border-radius:10px;border:0;font-size:16px"><button id="fyChatSend" style="background:#e879f9;color:#fff;border:0;border-radius:10px;padding:10px 14px">发送</button></div>';
   document.body.append(btn,panel);
   const msgs=panel.querySelector('#fyChatMsgs'),input=panel.querySelector('#fyChatInput');
