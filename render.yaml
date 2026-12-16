@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: badminton-stringing-service
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_USER
+        value: admin
+      # 首次部署时在 Render 面板填写，不要提交到仓库
+      - key: ADMIN_PASSWORD
+        sync: false
+      # 内容持久化：保存时提交到仓库的 content 分支
+      - key: GITHUB_REPO
+        value: rui96828/badminton-stringing-service
+      - key: GITHUB_MAIN_BRANCH
+        value: main
+      - key: GITHUB_CONTENT_BRANCH
+        value: content
+      # 需要 contents: read & write 权限的 GitHub 令牌
+      - key: GITHUB_TOKEN
+        sync: false

@@ -19,6 +19,15 @@ const CONTENT_FILE = path.join(DATA_DIR, 'content.js');
 const DEFAULT_CONTENT_FILE = path.join(__dirname, 'content.js');
 const BACKUP_DIR = path.join(DATA_DIR, 'content-backups');
 
+// GitHub 内容同步：为无持久磁盘的免费平台（如 Render 免费实例）提供存储
+// GITHUB_REPO=owner/repo，GITHUB_TOKEN=有 contents 读写权限的令牌
+const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
+const GITHUB_REPO = (process.env.GITHUB_REPO || '').trim();
+const GITHUB_MAIN_BRANCH = (process.env.GITHUB_MAIN_BRANCH || 'main').trim();
+const GITHUB_CONTENT_BRANCH = (process.env.GITHUB_CONTENT_BRANCH || 'content').trim();
+const GITHUB_CONTENT_PATH = (process.env.GITHUB_CONTENT_PATH || 'content.js').trim();
+const GITHUB_SYNC = Boolean(GITHUB_TOKEN && GITHUB_REPO);
+
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(CONTENT_FILE)) {
     fs.copyFileSync(DEFAULT_CONTENT_FILE, CONTENT_FILE);
@@ -82,12 +91,99 @@ function validateConfig(data) {
         return '价格必须是 0 以上的数字';
     }
     for (const item of data.pricing.strings) {
-        if (item.stock !== null && item.stock !== undefined && (!Number.isInteger(item.stock) || item.stock < 0 || item.stock > 100000)) return '球线库存必须是 0 以上的整数（按包/套计算），或留空表示未设置';
-        if (item.lowStockThreshold !== null && item.lowStockThreshold !== undefined && (!Number.isInteger(item.lowStockThreshold) || item.lowStockThreshold < 0 || item.lowStockThreshold > 1000)) return '低库存提醒数量必须是 0 以上的整数';
+        if (item.stock !== null && item.stock !== undefined &&
+            (!Number.isInteger(item.stock) || item.stock < 0 || item.stock > 100000)) {
+            return '球线库存必须是 0 以上的整数（按包/套计算），或留空表示未设置';
+        }
+        if (item.lowStockThreshold !== null && item.lowStockThreshold !== undefined &&
+            (!Number.isInteger(item.lowStockThreshold) || item.lowStockThreshold < 0 || item.lowStockThreshold > 1000)) {
+            return '低库存提醒数量必须是 0 以上的整数';
+        }
     }
     const text = JSON.stringify(data);
     if (text.length > 500000) return '内容过大';
     return null;
+}
+
+/* ---------------- GitHub 内容同步 ---------------- */
+
+function githubHeaders() {
+    return {
+        Authorization: 'Bearer ' + GITHUB_TOKEN,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'badminton-stringing-service'
+    };
+}
+
+function githubUrl(suffix) {
+    return 'https://api.github.com/repos/' + GITHUB_REPO + suffix;
+}
+
+async function githubReadContent(branch) {
+    const res = await fetch(
+        githubUrl('/contents/' + encodeURIComponent(GITHUB_CONTENT_PATH)) +
+        '?ref=' + encodeURIComponent(branch) + '&t=' + Date.now(),
+        { headers: githubHeaders() }
+    );
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('GitHub 读取失败 HTTP ' + res.status);
+    const json = await res.json();
+    return { sha: json.sha, text: Buffer.from(json.content || '', 'base64').toString('utf8') };
+}
+
+async function githubEnsureContentBranch() {
+    const exists = await fetch(githubUrl('/branches/' + encodeURIComponent(GITHUB_CONTENT_BRANCH)), { headers: githubHeaders() });
+    if (exists.ok) return;
+    const baseRes = await fetch(githubUrl('/git/ref/heads/' + encodeURIComponent(GITHUB_MAIN_BRANCH)), { headers: githubHeaders() });
+    if (!baseRes.ok) throw new Error('无法读取主分支，HTTP ' + baseRes.status);
+    const base = await baseRes.json();
+    const createRes = await fetch(githubUrl('/git/refs'), {
+        method: 'POST',
+        headers: githubHeaders(),
+        body: JSON.stringify({ ref: 'refs/heads/' + GITHUB_CONTENT_BRANCH, sha: base.object.sha })
+    });
+    if (!createRes.ok && createRes.status !== 422) {
+        throw new Error('创建内容分支失败 HTTP ' + createRes.status);
+    }
+}
+
+// 启动时把 GitHub 上的内容拉下来（免费平台每次重启磁盘会被重置）
+async function pullContentFromGithub() {
+    if (!GITHUB_SYNC) return;
+    try {
+        let remote = await githubReadContent(GITHUB_CONTENT_BRANCH);
+        if (!remote) remote = await githubReadContent(GITHUB_MAIN_BRANCH);
+        if (!remote) throw new Error('远端 content.js 不存在');
+        if (!/window\.SITE_CONFIG\s*=/.test(remote.text)) throw new Error('远端 content.js 格式异常');
+        const tmp = CONTENT_FILE + '.remote.tmp';
+        fs.writeFileSync(tmp, remote.text, 'utf8');
+        fs.renameSync(tmp, CONTENT_FILE);
+        console.log('已从 GitHub 同步内容文件（' + GITHUB_CONTENT_BRANCH + '）');
+    } catch (err) {
+        console.error('从 GitHub 同步内容失败，继续使用本地副本:', err.message);
+    }
+}
+
+// 保存时提交到独立的内容分支，避免触发主分支重新部署
+async function pushContentToGithub(text, message) {
+    await githubEnsureContentBranch();
+    const current = await githubReadContent(GITHUB_CONTENT_BRANCH);
+    const body = {
+        message,
+        content: Buffer.from(text, 'utf8').toString('base64'),
+        branch: GITHUB_CONTENT_BRANCH
+    };
+    if (current) body.sha = current.sha;
+    const res = await fetch(githubUrl('/contents/' + encodeURIComponent(GITHUB_CONTENT_PATH)), {
+        method: 'PUT',
+        headers: githubHeaders(),
+        body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+        const detail = await res.text();
+        throw new Error('GitHub 写入失败 HTTP ' + res.status + ': ' + detail.slice(0, 200));
+    }
 }
 
 app.get('/content.js', (req, res) => {
@@ -106,10 +202,11 @@ app.get('/api/content', (req, res) => {
     }
 });
 
-app.post('/api/content', requireAdmin, (req, res) => {
+app.post('/api/content', requireAdmin, async (req, res) => {
     const error = validateConfig(req.body);
     if (error) return res.status(400).json({ error });
 
+    const text = serializeConfig(req.body);
     try {
         fs.mkdirSync(BACKUP_DIR, { recursive: true });
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -117,13 +214,25 @@ app.post('/api/content', requireAdmin, (req, res) => {
             fs.copyFileSync(CONTENT_FILE, path.join(BACKUP_DIR, `content-${stamp}.js`));
         }
         const tmp = CONTENT_FILE + '.tmp';
-        fs.writeFileSync(tmp, serializeConfig(req.body), 'utf8');
+        fs.writeFileSync(tmp, text, 'utf8');
         fs.renameSync(tmp, CONTENT_FILE);
-        res.json({ ok: true, savedAt: new Date().toISOString() });
     } catch (err) {
         console.error('保存内容失败:', err);
-        res.status(500).json({ error: '保存失败，请查看服务端日志' });
+        return res.status(500).json({ error: '保存失败，请查看服务端日志' });
     }
+
+    let sync = { ok: true, skipped: true };
+    if (GITHUB_SYNC) {
+        try {
+            await pushContentToGithub(text, 'chore: 后台更新网站内容 ' + new Date().toISOString());
+            sync = { ok: true };
+        } catch (err) {
+            console.error('同步到 GitHub 失败:', err.message);
+            sync = { ok: false, error: err.message };
+        }
+    }
+
+    res.json({ ok: true, savedAt: new Date().toISOString(), sync });
 });
 
 /* ---------------- 页面 ---------------- */
@@ -148,6 +257,10 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log(`🌐 访问地址：http://localhost:${PORT}`);
     console.log(`🔧 管理后台：http://localhost:${PORT}/admin`);
     console.log(`💾 内容文件：${CONTENT_FILE}`);
+    console.log(GITHUB_SYNC
+        ? `☁️  GitHub 同步：${GITHUB_REPO}@${GITHUB_CONTENT_BRANCH}`
+        : '☁️  GitHub 同步：未配置（重启后内容会恢复为仓库里的版本）');
+    pullContentFromGithub();
     if (!process.env.ADMIN_PASSWORD) {
         console.log('⚠️  未设置 ADMIN_PASSWORD，后台暂不可用');
     }
