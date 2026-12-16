@@ -1199,3 +1199,17 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
  };
  document.body.appendChild(b);
 })();
+
+// 悬浮窗拖动
+(function(){
+ function makeDrag(el,key){
+  if(!el||el.dataset.drag)return; el.dataset.drag=1;
+  const saved=localStorage.getItem(key); if(saved){try{const p=JSON.parse(saved);el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.right='auto';el.style.bottom='auto';}catch(e){}}
+  let sx,sy,ox,oy,moved=false;
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;moved=false;},{passive:true});
+  el.addEventListener('touchmove',e=>{const t=e.touches[0];const dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){el.style.left=Math.max(0,Math.min(innerWidth-el.offsetWidth,ox+dx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-el.offsetHeight,oy+dy))+'px';el.style.right='auto';el.style.bottom='auto';e.preventDefault();}},{passive:false});
+  el.addEventListener('touchend',()=>{if(moved){localStorage.setItem(key,JSON.stringify({x:el.offsetLeft,y:el.offsetTop}));setTimeout(()=>moved=false,50);}},true);
+  el.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();}},true);
+ }
+ setInterval(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('咨询店长'))makeDrag(b,'fy_drag_chat');if(b.textContent.includes('我的订单'))makeDrag(b,'fy_drag_orders');});},500);
+})();
