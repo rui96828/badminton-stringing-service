@@ -2026,3 +2026,17 @@ body.modal-open {
 #stringModal .string-badges{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:2px}
 #stringModal .string-badges b{white-space:nowrap}
 @media (max-width:600px){#stringModal .choice-card{padding:12px 14px}}
+
+/* 选线弹窗滑动提示与粒子特效 */
+#stringModal .modal-card{position:relative}
+.scroll-hint{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 10px;padding:7px 12px;border-radius:999px;background:linear-gradient(90deg,#e6f7f0,#fff3d6);color:#0f6b4f;font-size:13px;font-weight:700;transition:opacity .35s,transform .35s}
+.scroll-hint.hidden{opacity:0;transform:translateY(-6px);pointer-events:none;height:0;margin:0;padding:0;overflow:hidden}
+.scroll-hint-arrow{display:inline-block;animation:scrollHintBounce 1.1s ease-in-out infinite;font-size:16px}
+@keyframes scrollHintBounce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+#stringModal .string-modal-body{scrollbar-width:thin;mask-image:linear-gradient(to bottom,#000 92%,transparent 100%)}
+#stringModal .string-modal-body.at-bottom{mask-image:none}
+#stringModal .choice-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;will-change:transform}
+#stringModal .choice-card.scroll-glow{box-shadow:0 10px 28px rgba(26,147,111,.28),0 0 0 1.5px rgba(26,147,111,.45)}
+.string-particle{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,#fff 0%,#34d399 45%,rgba(52,211,153,0) 75%);animation:stringParticleFly .85s ease-out forwards}
+@keyframes stringParticleFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.25)}}
+@media (prefers-reduced-motion:reduce){.scroll-hint-arrow{animation:none}.string-particle{display:none}}

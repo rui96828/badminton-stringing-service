@@ -306,6 +306,54 @@
         mi.focus();
     }
 
+
+    /* 选线弹窗：滑动提示 + 粒子特效 */
+    (function setupStringModalEffects() {
+        const body = stringModal.querySelector('.string-modal-body');
+        const hint = document.getElementById('stringScrollHint');
+        const cardBox = stringModal.querySelector('.modal-card');
+        if (!body || !hint || !cardBox) return;
+        let lastTop = 0, lastSpawn = 0;
+        function updateHint() {
+            const canScroll = body.scrollHeight > body.clientHeight + 8;
+            const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 24;
+            hint.classList.toggle('hidden', !canScroll || atBottom || body.scrollTop > 60);
+            body.classList.toggle('at-bottom', atBottom || !canScroll);
+        }
+        function spawnParticles(count) {
+            const rect = cardBox.getBoundingClientRect();
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('span');
+                el.className = 'string-particle';
+                el.style.left = (20 + Math.random() * (rect.width - 40)) + 'px';
+                el.style.top = (70 + Math.random() * (rect.height - 150)) + 'px';
+                el.style.setProperty('--px', (Math.random() * 90 - 45) + 'px');
+                el.style.setProperty('--py', (-30 - Math.random() * 70) + 'px');
+                const size = 4 + Math.random() * 7;
+                el.style.width = size + 'px'; el.style.height = size + 'px';
+                cardBox.appendChild(el);
+                setTimeout(() => el.remove(), 900);
+            }
+        }
+        body.addEventListener('scroll', () => {
+            updateHint();
+            const now = Date.now();
+            const delta = Math.abs(body.scrollTop - lastTop);
+            lastTop = body.scrollTop;
+            body.querySelectorAll('.choice-card').forEach(c => {
+                const r = c.getBoundingClientRect(), br = body.getBoundingClientRect();
+                const visible = r.bottom > br.top && r.top < br.bottom;
+                c.classList.toggle('scroll-glow', visible && delta > 2);
+                if (visible) c.style.transform = 'translateY(' + Math.max(-3, Math.min(3, delta * 0.06)) + 'px)';
+            });
+            if (delta > 4 && now - lastSpawn > 90) { lastSpawn = now; spawnParticles(3); }
+            clearTimeout(body._glowTimer);
+            body._glowTimer = setTimeout(() => body.querySelectorAll('.choice-card').forEach(c => { c.classList.remove('scroll-glow'); c.style.transform = ''; }), 220);
+        }, { passive: true });
+        new MutationObserver(updateHint).observe(stringModal, { attributes: true, attributeFilter: ['style'] });
+        setTimeout(updateHint, 300);
+    })();
+
     function openStringModal(index) {
         activeRacketIndex = index;
         const card = getRacketCard(index);
