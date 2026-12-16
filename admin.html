@@ -216,7 +216,7 @@
             function itemRow(name, item, index, fields) {
                 const labels = {
                     name: '名称', short: '简称（选项里显示）', price: '价格（元）',
-                    desc: '卖点（价格后面）', tip: '额外提示', badges: '角标（逗号分隔）', stock: '现货库存（包/套，留空=未设置）', lowStockThreshold: '低库存提醒（包/套）'
+                    desc: '卖点（价格后面）', tip: '额外提示', badges: '角标（逗号分隔）', stock: '现货库存（包/套，留空=未设置）', lowStockThreshold: '低库存提醒（包/套）', color: '球线颜色（多种颜色用、分隔，如：白色、黑色）'
                 };
                 let body = '';
                 fields.forEach(f => {
@@ -237,7 +237,7 @@
                     }
                     body += '<label class="f">' + labels[f] + '<input type="' + (isNumber ? 'number' : 'text') + '"' +
                         (isNumber ? ' step="' + (f === 'price' ? '0.1' : '1') + '" min="0"' : '') + ' data-arr="' + name + '" data-i="' + index + '" data-f="' + f +
-                        '" value="' + esc(item[f]) + '"></label>';
+                        '" value="' + esc(item[f]) + '"' + (f === 'color' ? ' placeholder="如：白色"' : '') + '></label>';
                 });
                 const canDelete = name !== 'grommets';
                 return '<div class="item-row">' +
@@ -248,7 +248,7 @@
 
             function render() {
                 const strings = cfg.pricing.strings.map((s, i) =>
-                    itemRow('strings', s, i, ['name', 'price', 'stock', 'lowStockThreshold', 'desc', 'tip', 'badges', 'featured', 'recommended'])).join('');
+                    itemRow('strings', s, i, ['name', 'price', 'color', 'stock', 'lowStockThreshold', 'desc', 'tip', 'badges', 'featured', 'recommended'])).join('');
                 const grips = cfg.pricing.grips.map((s, i) => itemRow('grips', s, i, ['name', 'price'])).join('');
                 const grommets = cfg.pricing.grommets.map((s, i) => itemRow('grommets', s, i, ['name', 'short', 'price'])).join('');
 
@@ -349,7 +349,7 @@
                             return el.value;
                         };
                         const fields = name === 'grommets' ? ['name', 'short', 'price']
-                            : name === 'strings' ? ['name', 'price', 'stock', 'lowStockThreshold', 'desc', 'tip']
+                            : name === 'strings' ? ['name', 'price', 'color', 'stock', 'lowStockThreshold', 'desc', 'tip']
                                 : ['name', 'price'];
                         fields.forEach(f => { out[f] = read(f); });
                         if (name === 'strings') {
@@ -392,7 +392,7 @@
                     const name = add.dataset.add;
                     const key = 'custom' + Date.now();
                     cfg.pricing[name].push(name === 'strings'
-                        ? { key: key, name: '新球线', price: 20, stock: null, lowStockThreshold: 3, desc: '', tip: '', badges: [], featured: false, recommended: false }
+                        ? { key: key, name: '新球线', price: 20, color: '', stock: null, lowStockThreshold: 3, desc: '', tip: '', badges: [], featured: false, recommended: false }
                         : { key: key, name: '新手胶', price: 5 });
                     render();
                     saveState.textContent = '有未保存的修改';

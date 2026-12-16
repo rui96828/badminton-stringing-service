@@ -151,6 +151,14 @@
             return;
         }
 
+        if (event.target.matches('input[data-role="string-color"]')) {
+            const c = event.target.closest('.racket-card');
+            c.dataset.stringColor = event.target.value;
+            clearCardError(c, 'stringColor');
+            const opt = STRING_OPTIONS[c.dataset.providedString];
+            if (opt) c.querySelector('[data-field="stringModel"]').value = opt.name + '（' + event.target.value + '）';
+            return;
+        }
         if (!sourceRadio) {
             if (event.target.matches('input[data-field="grommet"]')) {
                 clearCardError(event.target.closest('.racket-card'), 'grommet');
@@ -182,8 +190,9 @@
         const option = STRING_OPTIONS[selected.value];
         if (option.stock === 0) { stringModalError.textContent = '这款球线暂时缺货，请选择其他球线。'; return; }
         card.dataset.providedString = selected.value;
+        updateStringColorChoice(card, option);
         const modelInput = card.querySelector('[data-field="stringModel"]');
-        modelInput.value = option.name;
+        modelInput.value = option.name + (stringColors(option).length === 1 ? '（' + stringColors(option)[0] + '）' : '');
         modelInput.readOnly = true;
         card.querySelector('[data-role="string-model-label"]').innerHTML = '球线品牌/型号 <span class="required">*</span>';
         card.querySelector('[data-role="string-model-hint"]').textContent =
@@ -266,13 +275,29 @@
             <div class="form-group"><label>球拍品牌/型号 <span class="required">*</span></label><input type="text" data-field="racketModel" placeholder="如：YONEX 天斧100ZZ、李宁 风刃900" required><span class="racket-error" data-error-for="racketModel"></span></div>
             <div class="form-group"><label>球线来源 <span class="required">*</span></label><div class="radio-group"><label class="radio-label"><input type="radio" name="stringSource_${index}" value="self" data-role="string-source" required>自带球线</label><label class="radio-label"><input type="radio" name="stringSource_${index}" value="provided" data-role="string-source" required>需要提供球线</label></div><span class="racket-error" data-error-for="stringSource"></span></div>
             <div class="form-group"><label data-role="string-model-label">球线品牌/型号 <span class="required">*</span></label><input type="text" data-field="stringModel" placeholder="请先选择球线来源" required><span class="racket-error" data-error-for="stringModel"></span><small class="hint" data-role="string-model-hint">自带线请填写型号；需要提供请在弹窗选择。</small></div>
+            <div class="form-group" data-role="string-color-group" hidden><label>球线颜色 <span class="required">*</span></label><div class="radio-group" data-role="string-color-options"></div><span class="racket-error" data-error-for="stringColor"></span></div>
             <div class="form-group"><label>是否需要更换护线管 <span class="required">*</span></label><div class="radio-group grommet-options">${grommetRadioOptions(index)}</div><span class="racket-error" data-error-for="grommet"></span><div class="grommet-tip">${NOTICES.grommetTip || ''}</div></div>
             <div class="form-group grip-form-group"><label>是否需要更换手胶 <span class="required">*</span></label><div class="radio-group"><label class="radio-label"><input type="radio" name="gripNeeded_${index}" value="no" data-role="grip-needed" required>不需要</label><label class="radio-label"><input type="radio" name="gripNeeded_${index}" value="yes" data-role="grip-needed" required>需要购买手胶</label></div><span class="racket-error" data-error-for="gripNeeded"></span><small class="grip-summary" data-role="grip-summary">请选择是否需要手胶。</small></div>
             <div class="form-group"><label>穿线磅数 (lbs) <span class="required">*</span></label><div class="tension-dual-row"><div class="tension-item"><span class="tension-label">横线</span><input type="number" data-field="tensionHorizontal" placeholder="如：25" min="16" max="35" step="0.5" required><span class="tension-suffix">lbs</span></div><span class="tension-sep">×</span><div class="tension-item"><span class="tension-label">竖线</span><input type="number" data-field="tensionVertical" placeholder="如：24" min="16" max="35" step="0.5" required><span class="tension-suffix">lbs</span></div></div><span class="racket-error" data-error-for="tension"></span><small class="hint">建议范围 20-30 磅，横线通常比竖线高 1-2 磅。</small></div>
         </section>`;
     }
 
+    function stringColors(option) {
+        return String((option && option.color) || '').split(/[,，、/]/).map(c => c.trim()).filter(Boolean);
+    }
+
+    function updateStringColorChoice(card, option) {
+        const group = card.querySelector('[data-role="string-color-group"]');
+        const box = card.querySelector('[data-role="string-color-options"]');
+        const colors = stringColors(option);
+        delete card.dataset.stringColor;
+        if (colors.length <= 1) { group.hidden = true; box.innerHTML = ''; if (colors.length === 1) card.dataset.stringColor = colors[0]; return; }
+        group.hidden = false;
+        box.innerHTML = colors.map(c => '<label class="radio-label"><input type="radio" name="stringColor_' + card.dataset.index + '" value="' + escapeHtml(c) + '" data-role="string-color" required>' + escapeHtml(c) + '</label>').join('');
+    }
+
     function resetCardForOwnString(card) {
+        const cg = card.querySelector('[data-role="string-color-group"]'); if (cg) cg.hidden = true; delete card.dataset.stringColor;
         delete card.dataset.providedString;
         const mi = card.querySelector('[data-field="stringModel"]');
         mi.readOnly = false; mi.value = ''; mi.required = true; mi.placeholder = '必填：品牌、型号、颜色，如 YONEX BG80 白色';
@@ -328,6 +353,8 @@
                 card.querySelectorAll('input[data-role="string-source"]').forEach(r => r.classList.add('error'));
             } else if (src.value === 'provided' && !card.dataset.providedString) {
                 allValid = false; setCardError(card, 'stringSource', '请在弹窗中选择需要提供的球线');
+            } else if (src.value === 'provided' && stringColors(STRING_OPTIONS[card.dataset.providedString]).length > 1 && !card.dataset.stringColor) {
+                allValid = false; setCardError(card, 'stringColor', '请选择球线颜色');
             } else if (src.value === 'provided' && STRING_OPTIONS[card.dataset.providedString] && STRING_OPTIONS[card.dataset.providedString].stock === 0) {
                 allValid = false; setCardError(card, 'stringSource', '所选球线暂时缺货，请重新选择');
             }
@@ -744,6 +771,7 @@
         if (!box) return;
         box.innerHTML = Object.values(STRING_OPTIONS).map(function (o) {
             const bits = ['￥' + formatMoney(o.price) + ' / 条'];
+            if (o.color) bits.push('颜色：' + o.color);
             if (o.desc) bits.push(o.desc);
             let smalls = '<small>' + escapeHtml(bits.join(' · ')) + '</small>';
             if (o.tip) smalls += '<small class="string-tip">' + escapeHtml(o.tip) + '</small>';

@@ -95,6 +95,10 @@ function validateConfig(data) {
             (!Number.isInteger(item.stock) || item.stock < 0 || item.stock > 100000)) {
             return '球线库存必须是 0 以上的整数（按包/套计算），或留空表示未设置';
         }
+        if (item.color !== null && item.color !== undefined &&
+            (typeof item.color !== 'string' || item.color.length > 100)) {
+            return '球线颜色必须是 100 字以内的文字';
+        }
         if (item.lowStockThreshold !== null && item.lowStockThreshold !== undefined &&
             (!Number.isInteger(item.lowStockThreshold) || item.lowStockThreshold < 0 || item.lowStockThreshold > 1000)) {
             return '低库存提醒数量必须是 0 以上的整数';

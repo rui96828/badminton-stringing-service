@@ -71,7 +71,8 @@ window.SITE_CONFIG = {
                 "featured": true,
                 "recommended": true,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "xb63",
@@ -83,7 +84,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "bg80",
@@ -95,7 +97,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "bg80power",
@@ -107,7 +110,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "liningN65",
@@ -119,7 +123,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "liningNo1",
@@ -131,7 +136,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "ex63",
@@ -143,7 +149,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "ion63",
@@ -155,7 +162,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             },
             {
                 "key": "js63",
@@ -167,7 +175,8 @@ window.SITE_CONFIG = {
                 "featured": false,
                 "recommended": false,
                 "stock": null,
-                "lowStockThreshold": 3
+                "lowStockThreshold": 3,
+                "color": ""
             }
         ],
         "grips": [
