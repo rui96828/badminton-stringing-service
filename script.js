@@ -1181,7 +1181,7 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
   alert('请保存好你的姓名、电话和密码，下次登录要用。');ov.remove();
  }
  ov.querySelector('#fyGateRegister').onclick=()=>go(true);
- ov.querySelector('#fyGateLogin').onclick=()=>go(false); ov.querySelector('#fyForgot').onclick=async()=>{const name=ov.querySelector('#fyGateName').value.trim(),phone=ov.querySelector('#fyGatePhone').value.trim();if(!name||!/^1\d{10}$/.test(phone.replace(/\D/g,''))){ov.querySelector('#fyGateMsg').textContent='先填姓名和电话，再点忘记密码';return;}const pw=prompt('设置新密码（至少6位）：');if(!pw)return;const r=await fetch('/api/customer/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,password:pw})});const d=await r.json();ov.querySelector('#fyGateMsg').textContent=r.ok?'密码已重置，请保存好新密码，再点登录进入。':(d.error||'重置失败');if(r.ok)ov.querySelector('#fyGatePass').value=pw;};
+ ov.querySelector('#fyGateLogin').onclick=()=>go(false); ov.querySelector('#fyForgot').onclick=async()=>{const name=ov.querySelector('#fyGateName').value.trim(),phone=ov.querySelector('#fyGatePhone').value.trim();if(!name||!/^1\d{10}$/.test(phone.replace(/\D/g,''))){ov.querySelector('#fyGateMsg').textContent='先填姓名和电话，再点忘记密码';return;}const pw=prompt('设置新密码（至少6位）：');if(!pw)return;const r=await fetch('/api/customer/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,password:pw})});const d=await r.json();ov.querySelector('#fyGateMsg').textContent=r.ok?'重置申请已提交，请微信联系店长核对本人，店长批准后新密码生效。':(d.error||'提交失败');};
 })();
 
 // fy_autofill 自动填姓名手机号
