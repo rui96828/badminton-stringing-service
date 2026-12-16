@@ -1183,3 +1183,6 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
  ov.querySelector('#fyGateRegister').onclick=()=>go(true);
  ov.querySelector('#fyGateLogin').onclick=()=>go(false);
 })();
+
+// fy_autofill 自动填姓名手机号
+(function(){const n=localStorage.getItem('fy_name'),ph=localStorage.getItem('fy_phone');const ne=document.getElementById('name'),ce=document.getElementById('contact');if(ne&&n&&!ne.value)ne.value=n;if(ce&&ph&&!ce.value)ce.value=ph;})();
