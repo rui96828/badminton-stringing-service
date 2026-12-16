@@ -253,6 +253,21 @@ async function pushContentToGithub(text, message) {
     }
 }
 
+
+async function githubReadFile(pathName,branch){
+ const res=await fetch(githubUrl('/contents/'+encodeURIComponent(pathName))+'?ref='+encodeURIComponent(branch)+'&t='+Date.now(),{headers:githubHeaders()});
+ if(res.status===404)return null; if(!res.ok)throw new Error('GitHub读取失败 '+res.status);
+ const j=await res.json(); return {sha:j.sha,text:Buffer.from(j.content||'','base64').toString('utf8')};
+}
+async function githubWriteFile(pathName,text,message){
+ await githubEnsureContentBranch();
+ const cur=await githubReadFile(pathName,GITHUB_CONTENT_BRANCH);
+ const body={message,content:Buffer.from(text,'utf8').toString('base64'),branch:GITHUB_CONTENT_BRANCH};
+ if(cur)body.sha=cur.sha;
+ const res=await fetch(githubUrl('/contents/'+encodeURIComponent(pathName)),{method:'PUT',headers:githubHeaders(),body:JSON.stringify(body)});
+ if(!res.ok)throw new Error('GitHub写入失败 '+res.status);
+}
+
 app.get('/content.js', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.type('application/javascript; charset=utf-8');
@@ -376,7 +391,7 @@ app.post('/api/orders', async (req, res) => {
     }
 
     processedOrders.add(orderNumber);
-    orderRecords.unshift({orderNumber,subject,message,rackets,account:req.body.account||'',time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500;
+    orderRecords.unshift({orderNumber,subject,message,rackets,account:req.body.account||'',time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500; saveCustomerData();
     let changed = false;
     for (const [key, count] of Object.entries(needed)) {
         const item = strings.find(s => s.key === key);
@@ -404,7 +419,7 @@ app.post('/api/chat/messages',(req,res)=>{
   const {sessionId,name,text}=req.body||{};
   if(!sessionId||!text||String(text).trim().length>500) return res.status(400).json({error:'消息无效'});
   const s=chatSession(String(sessionId).slice(0,64)); if(name) s.name=String(name).slice(0,30); if(req.body.account) s.account=String(req.body.account).slice(0,40); if(req.body.phone) s.phone=String(req.body.phone).replace(/\D/g,'').slice(0,11);
-  s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now();
+  s.messages.push({from:'customer',text:String(text).trim(),time:Date.now()}); s.updated=Date.now(); saveCustomerData();
   res.json({ok:true,messages:s.messages});
 });
 app.get('/api/chat/messages',(req,res)=>{
@@ -417,7 +432,7 @@ app.get('/api/chat/sessions',requireAdmin,(req,res)=>{
 app.post('/api/chat/reply',requireAdmin,(req,res)=>{
   const {sessionId,text}=req.body||{}; const s=chatSessions.get(String(sessionId||''));
   if(!s||!text) return res.status(400).json({error:'无效'});
-  s.messages.push({from:'owner',text:String(text).trim().slice(0,500),time:Date.now()}); s.updated=Date.now();
+  s.messages.push({from:'owner',text:String(text).trim().slice(0,500),time:Date.now()}); s.updated=Date.now(); saveCustomerData();
   res.json({ok:true,messages:s.messages});
 });
 app.get('/admin/chat',requireAdmin,(req,res)=>{
@@ -436,7 +451,7 @@ app.post('/api/customer/register',(req,res)=>{
  if(customerAccounts.has(username)) return res.status(409).json({error:'这个账号已被注册，请换一个或直接登录'});
  const salt=crypto.randomBytes(8).toString('hex');
  const hash=crypto.createHash('sha256').update(salt+password).digest('hex');
- customerAccounts.set(username,{username,name,phone,salt,hash,created:Date.now()});
+ customerAccounts.set(username,{username,name,phone,salt,hash,created:Date.now()}); saveCustomerData();
  res.json({ok:true,username,name,phone});
 });
 app.post('/api/customer/account-login',(req,res)=>{
@@ -445,7 +460,7 @@ app.post('/api/customer/account-login',(req,res)=>{
  if(!a||crypto.createHash('sha256').update(a.salt+password).digest('hex')!==a.hash) return res.status(401).json({error:'账号或密码不对'});
  const orders=orderRecords.filter(o=>o.account===username||o.message.includes(a.phone));
  const chats=[...chatSessions.values()].filter(c=>c.account===username||c.phone===a.phone);
- res.json({ok:true,username,name:a.name,phone:a.phone,orders,chats});
+ res.json({ok:true,username,name:a.name,phone:a.phone,orders,chats,token:crypto.createHmac('sha256',dataKey()).update(username).digest('hex')});
 });
 
 app.post('/api/customer/login',(req,res)=>{
@@ -457,8 +472,8 @@ app.post('/api/customer/login',(req,res)=>{
 });
 
 app.get('/api/admin/records',requireAdmin,(req,res)=>res.json({orders:orderRecords,chats:[...chatSessions.values()].sort((a,b)=>b.updated-a.updated)}));
-app.delete('/api/admin/orders/:id',requireAdmin,(req,res)=>{const i=orderRecords.findIndex(o=>o.orderNumber===req.params.id);if(i>=0)orderRecords.splice(i,1);res.json({ok:true});});
-app.delete('/api/admin/chats/:id',requireAdmin,(req,res)=>{chatSessions.delete(req.params.id);res.json({ok:true});});
+app.delete('/api/admin/orders/:id',requireAdmin,(req,res)=>{const i=orderRecords.findIndex(o=>o.orderNumber===req.params.id);if(i>=0)orderRecords.splice(i,1);saveCustomerData();res.json({ok:true});});
+app.delete('/api/admin/chats/:id',requireAdmin,(req,res)=>{chatSessions.delete(req.params.id);saveCustomerData();res.json({ok:true});});
 app.get('/admin/records',requireAdmin,(req,res)=>{
  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>订单与聊天记录</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.c{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0;white-space:pre-wrap;word-break:break-word}button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:8px 12px}h2{margin-top:28px}</style></head><body><h1>订单与聊天记录</h1><div id="app">加载中…</div><script>
 const esc=s=>String(s).replace(/</g,'&lt;');
@@ -471,7 +486,7 @@ load();</script></body></html>`);
 
 
 app.get('/api/admin/customers',requireAdmin,(req,res)=>res.json({customers:[...customerAccounts.values()].map(a=>({username:a.username,name:a.name,phone:a.phone,created:a.created}))}));
-app.delete('/api/admin/customers/:id',requireAdmin,(req,res)=>{customerAccounts.delete(req.params.id);res.json({ok:true});});
+app.delete('/api/admin/customers/:id',requireAdmin,(req,res)=>{customerAccounts.delete(req.params.id);saveCustomerData();res.json({ok:true});});
 app.get('/admin/customers',requireAdmin,(req,res)=>{
  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>顾客信息</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.c{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:8px 12px}</style></head><body><h1>顾客信息</h1><div id="app">加载中…</div><script>
 const esc=s=>String(s).replace(/</g,'&lt;');
@@ -501,6 +516,39 @@ app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+
+// 顾客数据加密持久化（账号/订单/聊天），重启自动恢复
+function dataKey(){return crypto.createHash('sha256').update((process.env.DATA_ENCRYPTION_KEY||'')+'|'+(process.env.ADMIN_PASSWORD||'')+'|'+(GITHUB_TOKEN||'')).digest();}
+let saveTimer=null;
+function saveCustomerData(){
+ if(!GITHUB_SYNC)return;
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(async()=>{
+  try{
+   const plain=JSON.stringify({accounts:[...customerAccounts.values()],orders:orderRecords,chats:[...chatSessions.values()]});
+   const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',dataKey(),iv);
+   const enc=Buffer.concat([cipher.update(plain,'utf8'),cipher.final()]);
+   const payload=JSON.stringify({v:1,iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:enc.toString('base64')});
+   await githubWriteFile('customers.enc',payload,'chore: 加密保存顾客数据');
+  }catch(e){console.error('顾客数据保存失败',e.message);}
+ },800);
+}
+async function loadCustomerData(){
+ if(!GITHUB_SYNC)return;
+ try{
+  const f=await githubReadFile('customers.enc',GITHUB_CONTENT_BRANCH); if(!f)return;
+  const j=JSON.parse(f.text);
+  const decipher=crypto.createDecipheriv('aes-256-gcm',dataKey(),Buffer.from(j.iv,'base64'));
+  decipher.setAuthTag(Buffer.from(j.tag,'base64'));
+  const plain=Buffer.concat([decipher.update(Buffer.from(j.data,'base64')),decipher.final()]).toString('utf8');
+  const d=JSON.parse(plain);
+  (d.accounts||[]).forEach(a=>customerAccounts.set(a.username,a));
+  orderRecords.length=0; (d.orders||[]).forEach(o=>orderRecords.push(o));
+  (d.chats||[]).forEach(c=>chatSessions.set(c.id,c));
+  console.log('已恢复顾客数据',customerAccounts.size,'账号');
+ }catch(e){console.error('顾客数据恢复失败',e.message);}
+}
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log('');
     console.log('🏸 羽毛球穿线服务预约系统已启动');
@@ -510,7 +558,7 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log(GITHUB_SYNC
         ? `☁️  GitHub 同步：${GITHUB_REPO}@${GITHUB_CONTENT_BRANCH}`
         : '☁️  GitHub 同步：未配置（重启后内容会恢复为仓库里的版本）');
-    pullContentFromGithub();
+    pullContentFromGithub(); loadCustomerData();
     if (!process.env.ADMIN_PASSWORD) {
         console.log('⚠️  未设置 ADMIN_PASSWORD，后台暂不可用');
     }
