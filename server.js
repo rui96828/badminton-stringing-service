@@ -86,7 +86,7 @@ function requireAdmin(req, res, next) {
     }
     if (isAdminAuthed(req)) return next();
     if (req.method === 'GET' && ['/admin', '/admin/', '/admin.html'].includes(req.path)) {
-        return res.status(200).type('html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
+        return res.status(200).type('text/html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
     }
     return res.status(401).json({ error: '需要登录后才能操作。' });
 }
@@ -113,7 +113,7 @@ ${error ? `<div class="err">${error}</div>` : ''}
 app.get('/admin/login', (req, res) => {
     if (isAdminAuthed(req)) return res.redirect('/admin');
     res.set('Cache-Control', 'no-store');
-    return res.type('html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
+    return res.type('text/html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
 });
 
 app.post('/admin/login', (req, res) => {
