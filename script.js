@@ -1121,8 +1121,8 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
     }, 60 * 1000);
 })();
 
-// 顾客聊天窗口
-(function(){
+// 顾客聊天窗口（暂时下架）
+(function(){return;
   const sid=localStorage.getItem('fy_chat_id')||('c'+Date.now()+Math.random().toString(36).slice(2,8));
   localStorage.setItem('fy_chat_id',sid);
   const btn=document.createElement('button');btn.textContent='💬 咨询店长';
