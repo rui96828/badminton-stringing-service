@@ -36,6 +36,7 @@ if (!fs.existsSync(CONTENT_FILE)) {
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: false }));
 
 /* ---------------- 后台登录（HTTP Basic） ---------------- */
 
@@ -46,25 +47,81 @@ function safeEqual(a, b) {
     return crypto.timingSafeEqual(ba, bb);
 }
 
-function requireAdmin(req, res, next) {
+function adminSessionToken() {
+    const exp = Date.now() + 7 * 24 * 3600 * 1000;
+    const sig = crypto.createHmac('sha256', process.env.ADMIN_PASSWORD || '')
+        .update('admin-session:' + exp).digest('hex');
+    return exp + '.' + sig;
+}
+
+function hasAdminSession(req) {
+    const cookie = req.headers.cookie || '';
+    const m = cookie.match(/(?:^|;\s*)admin_session=([^;]+)/);
+    if (!m || !process.env.ADMIN_PASSWORD) return false;
+    const [exp, sig] = decodeURIComponent(m[1]).split('.');
+    if (!exp || !sig || Number(exp) < Date.now()) return false;
+    const expected = crypto.createHmac('sha256', process.env.ADMIN_PASSWORD)
+        .update('admin-session:' + exp).digest('hex');
+    return safeEqual(sig, expected);
+}
+
+function isAdminAuthed(req) {
+    if (hasAdminSession(req)) return true;
     const password = process.env.ADMIN_PASSWORD;
-    if (!password) {
-        return res.status(503).type('text/plain; charset=utf-8')
-            .send('后台未启用：请在环境变量中设置 ADMIN_PASSWORD 后重启服务。');
-    }
     const header = req.headers.authorization || '';
-    if (header.startsWith('Basic ')) {
+    if (password && header.startsWith('Basic ')) {
         const decoded = Buffer.from(header.slice(6), 'base64').toString('utf8');
         const idx = decoded.indexOf(':');
         const user = idx >= 0 ? decoded.slice(0, idx) : '';
         const pass = idx >= 0 ? decoded.slice(idx + 1) : '';
-        if (safeEqual(user, process.env.ADMIN_USER || 'admin') && safeEqual(pass, password)) {
-            return next();
-        }
+        return safeEqual(user, process.env.ADMIN_USER || 'admin') && safeEqual(pass, password);
     }
-    res.set('WWW-Authenticate', 'Basic realm="Site Admin", charset="UTF-8"');
-    return res.status(401).type('text/plain; charset=utf-8').send('需要登录后才能访问后台。');
+    return false;
 }
+
+function requireAdmin(req, res, next) {
+    if (!process.env.ADMIN_PASSWORD) {
+        return res.status(503).type('text/plain; charset=utf-8')
+            .send('后台未启用：请在环境变量中设置 ADMIN_PASSWORD 后重启服务。');
+    }
+    if (isAdminAuthed(req)) return next();
+    if (req.method === 'GET' && (req.path === '/admin' || req.path === '/admin.html')) {
+        return res.status(401).type('html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
+    }
+    return res.status(401).json({ error: '需要登录后才能操作。' });
+}
+
+function adminLoginPage(error) {
+    return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站后台登录</title>
+<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0f3d2e;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.card{background:#fff;border-radius:18px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+h1{font-size:21px;margin:0 0 6px;color:#123} p{color:#667;font-size:14px;margin:0 0 18px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px;color:#234}
+input{width:100%;box-sizing:border-box;padding:13px 14px;font-size:16px;border:1.5px solid #cbd5d1;border-radius:10px}
+button{width:100%;margin-top:20px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#1a936f;border:0;border-radius:10px}
+.err{background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}</style></head>
+<body><form class="card" method="POST" action="/admin/login">
+<h1>🏸 网站后台登录</h1><p>锋羽工作室穿线服务</p>
+${error ? `<div class="err">${error}</div>` : ''}
+<label>用户名</label><input name="username" value="admin" autocomplete="username" required>
+<label>密码</label><input name="password" type="password" autocomplete="current-password" required>
+<button type="submit">登录后台</button></form></body></html>`;
+}
+
+app.post('/admin/login', (req, res) => {
+    const { username, password } = req.body || {};
+    if (process.env.ADMIN_PASSWORD &&
+        safeEqual(username || '', process.env.ADMIN_USER || 'admin') &&
+        safeEqual(password || '', process.env.ADMIN_PASSWORD)) {
+        res.set('Set-Cookie', 'admin_session=' + encodeURIComponent(adminSessionToken()) +
+            '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + (7 * 24 * 3600) +
+            (req.secure || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''));
+        return res.redirect('/admin');
+    }
+    return res.redirect('/admin?error=1');
+});
 
 /* ---------------- 内容读取与保存 ---------------- */
 
