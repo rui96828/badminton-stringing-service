@@ -343,6 +343,16 @@ async function saveConfig(data, message) {
     }
 }
 
+function ensureLedger(a){
+  if(!a) return null;
+  if(!Number.isInteger(a.consumptionCount)||!Number.isInteger(a.voucherBalance)){
+    const mine=orderRecords.filter(o=>o.account===a.username||o.message.includes(a.phone));
+    const redeemed=mine.filter(o=>o.message.includes('穿线服务兑换券：有')).length;
+    a.consumptionCount=mine.length;
+    a.voucherBalance=Math.max(0,Math.floor(mine.length/8)-redeemed);
+  }
+  return a;
+}
 app.post('/api/orders', async (req, res) => {
     const { orderNumber, subject, message, rackets } = req.body || {};
     if (!orderNumber || typeof orderNumber !== 'string' || orderNumber.length > 64 ||
@@ -376,6 +386,11 @@ app.post('/api/orders', async (req, res) => {
         }
     }
 
+    const useVoucher = req.body.useVoucher===true || req.body.hasVoucher===true;
+    const orderAccount = ensureLedger(customerAccounts.get(String(req.body.account||'')));
+    if(useVoucher && (!orderAccount || orderAccount.voucherBalance<1)){
+        return res.status(400).json({ success:false, message:'你还没有可用的穿线券（满8次消费获得一张），请改选“不使用”后重新提交。' });
+    }
     const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
     if (!accessKey) return res.status(500).json({ success: false, message: '订单发送未配置，请电话联系下单。' });
     try {
@@ -404,7 +419,20 @@ app.post('/api/orders', async (req, res) => {
         try { await saveConfig(cfg, 'chore: 订单 ' + orderNumber + ' 自动扣减库存'); }
         catch (err) { console.error('订单扣减库存保存失败:', err); }
     }
-    const phoneMatch=message.match(/1\d{10}/); const custPhone=req.body.account||(phoneMatch?phoneMatch[0]:''); const count=orderRecords.filter(o=>o.account===custPhone||o.message.includes(custPhone)).length; res.json({ success: true, consumptionCount:count, voucherEarned:count>0&&count%8===0 });
+    let consumptionCount=0, voucherEarned=false, voucherBalance=0;
+    if(orderAccount){
+        if(useVoucher) orderAccount.voucherBalance-=1;
+        orderAccount.consumptionCount+=1;
+        consumptionCount=orderAccount.consumptionCount;
+        if(consumptionCount%8===0){ orderAccount.voucherBalance+=1; voucherEarned=true; }
+        voucherBalance=orderAccount.voucherBalance;
+        saveCustomerData();
+    } else {
+        const phoneMatch=message.match(/1\d{10}/); const custPhone=req.body.account||(phoneMatch?phoneMatch[0]:'');
+        consumptionCount=custPhone?orderRecords.filter(o=>o.account===custPhone||o.message.includes(custPhone)).length:0;
+        voucherEarned=consumptionCount>0&&consumptionCount%8===0;
+    }
+    res.json({ success:true, consumptionCount, voucherEarned, voucherBalance });
 });
 
 /* ---------------- 页面 ---------------- */
@@ -438,7 +466,7 @@ app.post('/api/chat/reply',requireAdmin,(req,res)=>{
 app.get('/admin/chat',requireAdmin,(req,res)=>{
   res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9,maximum-scale=0.9,user-scalable=no"><title>顾客聊天</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.s{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}.m{margin:6px 0}.owner{color:#7dd3fc}input{width:70%;padding:10px;border-radius:8px;border:0}button{padding:10px 14px;border-radius:8px;border:0;background:#e879f9;color:#fff}</style></head><body><h2>顾客聊天</h2><div id="list">加载中…</div><script>
 async function load(){const saved={};document.querySelectorAll('input[id^="i-"]').forEach(i=>saved[i.id]=i.value);const r=await fetch('/api/chat/sessions');const d=await r.json();document.getElementById('list').innerHTML=d.sessions.length?d.sessions.map(s=>'<div class="s"><b>顾客：'+s.name+(s.phone?'（'+s.phone+'）':'')+'</b>'+s.messages.map(m=>'<div class="m '+(m.from==='owner'?'owner':'')+'">'+(m.from==='owner'?'我：':'顾客：')+m.text.replace(/</g,'&lt;')+'</div>').join('')+'<input id="i-'+s.id+'" placeholder="回复…"><button onclick="reply(\\''+s.id+'\\')">发送</button></div>').join(''):'暂无顾客消息';Object.keys(saved).forEach(id=>{const el=document.getElementById(id);if(el)el.value=saved[id];});}
-async function reply(id){const el=document.getElementById('i-'+id);const t=el.value;if(!t)return;el.value='';await fetch('/api/chat/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,text:t})});load();}
+async function reply(id){const t=document.getElementById('i-'+id).value;if(!t)return;await fetch('/api/chat/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,text:t})});load();}
 load();setInterval(()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&(a.value||a.id.startsWith('i-')))return;load();},5000);</script></body></html>`);
 });
 
@@ -452,7 +480,7 @@ app.post('/api/customer/register',(req,res)=>{
  if(customerAccounts.has(username)) return res.status(409).json({error:'这个账号已被注册，请换一个或直接登录'});
  const salt=crypto.randomBytes(8).toString('hex');
  const hash=crypto.createHash('sha256').update(salt+password).digest('hex');
- customerAccounts.set(username,{username,name,phone,salt,hash,created:Date.now()}); saveCustomerData();
+ customerAccounts.set(username,{username,name,phone,salt,hash,created:Date.now(),consumptionCount:0,voucherBalance:0}); saveCustomerData();
  res.json({ok:true,username,name,phone});
 });
 app.post('/api/customer/account-login',(req,res)=>{
@@ -461,7 +489,7 @@ app.post('/api/customer/account-login',(req,res)=>{
  if(!a||crypto.createHash('sha256').update(a.salt+password).digest('hex')!==a.hash) return res.status(401).json({error:'账号或密码不对'});
  const orders=orderRecords.filter(o=>o.account===username||o.message.includes(a.phone));
  const chats=[...chatSessions.values()].filter(c=>c.account===username||c.phone===a.phone);
- res.json({ok:true,username,name:a.name,phone:a.phone,orders,chats,token:crypto.createHmac('sha256',dataKey()).update(username).digest('hex')});
+ ensureLedger(a); res.json({ok:true,username,name:a.name,phone:a.phone,consumptionCount:a.consumptionCount,voucherBalance:a.voucherBalance,orders,chats,token:crypto.createHmac('sha256',dataKey()).update(username).digest('hex')});
 });
 
 app.post('/api/customer/login',(req,res)=>{
@@ -486,7 +514,7 @@ load();</script></body></html>`);
 });
 
 
-app.get('/api/admin/customers',requireAdmin,(req,res)=>res.json({customers:[...customerAccounts.values()].map(a=>({username:a.username,name:a.name,phone:a.phone,created:a.created}))}));
+app.get('/api/admin/customers',requireAdmin,(req,res)=>res.json({customers:[...customerAccounts.values()].map(a=>{ensureLedger(a);return{username:a.username,name:a.name,phone:a.phone,created:a.created,consumptionCount:a.consumptionCount,voucherBalance:a.voucherBalance};})}));
 app.delete('/api/admin/customers/:id',requireAdmin,(req,res)=>{customerAccounts.delete(req.params.id);saveCustomerData();res.json({ok:true});});
 
 app.post('/api/admin/customers/:id/reset-password',requireAdmin,(req,res)=>{
@@ -498,13 +526,20 @@ app.post('/api/admin/customers/:id/reset-password',requireAdmin,(req,res)=>{
  saveCustomerData(); res.json({ok:true});
 });
 
+
+app.post('/api/admin/customers/:id/voucher',requireAdmin,(req,res)=>{
+ const a=customerAccounts.get(req.params.id); if(!a)return res.status(404).json({error:'顾客不存在'});
+ a.voucherBalance=(a.voucherBalance||0)+1; saveCustomerData(); res.json({ok:true,voucherBalance:a.voucherBalance});
+});
+
 app.get('/admin/customers',requireAdmin,(req,res)=>{
  res.set('Content-Type','text/html; charset=utf-8').send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.9"><title>顾客信息</title><style>body{font-family:sans-serif;background:#0b1026;color:#fff;margin:0;padding:16px}.c{background:#1b2350;border-radius:12px;padding:12px;margin:12px 0}button{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:8px 12px}</style></head><body><h1>顾客信息</h1><div id="app">加载中…</div><script>
 const esc=s=>String(s).replace(/</g,'&lt;');
 async function load(){const d=await(await fetch('/api/admin/customers')).json();
-document.getElementById('app').innerHTML=d.customers.length?d.customers.map(c=>'<div class="c">账号：'+esc(c.username)+'<br>姓名：'+esc(c.name)+'<br>手机号：'+esc(c.phone)+'<br>注册时间：'+new Date(c.created).toLocaleString('zh-CN')+'<br><button onclick="del(\\''+c.username+'\\')">删除顾客</button> <button style="background:#e879f9" onclick="resetPw(\\'"+c.username+"\\')">重置密码</button></div>').join(''):'暂无注册顾客';}
+document.getElementById('app').innerHTML=d.customers.length?d.customers.map(c=>'<div class="c">账号：'+esc(c.username)+'<br>姓名：'+esc(c.name)+'<br>手机号：'+esc(c.phone)+'<br>注册时间：'+new Date(c.created).toLocaleString('zh-CN')+'<br>消费次数：'+(c.consumptionCount||0)+' 次<br>可用穿线券：'+(c.voucherBalance||0)+' 张<br><button onclick="del(\\''+c.username+'\\')">删除顾客</button> <button style="background:#e879f9" onclick="resetPw(\\'"+c.username+"\\')">重置密码</button> <button style="background:#34d399" onclick="giveVoucher(\\'"+c.username+"\\')">发实体券+1</button></div>').join(''):'暂无注册顾客';}
 async function del(id){if(!confirm('确定删除这个顾客吗？'))return;await fetch('/api/admin/customers/'+encodeURIComponent(id),{method:'DELETE'});load();}
 async function resetPw(id){const pw=prompt('给这个顾客设置新密码（至少6位）：');if(!pw)return;const r=await fetch('/api/admin/customers/'+encodeURIComponent(id)+'/reset-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});alert(r.ok?'密码已重置，告诉顾客新密码即可。':'重置失败');}
+async function giveVoucher(id){if(!confirm('给这个顾客的账号加一张穿线券？（实体券）'))return;const r=await fetch('/api/admin/customers/'+encodeURIComponent(id)+'/voucher',{method:'POST'});alert(r.ok?'已发券':'发券失败');load();}
 load();</script></body></html>`);
 });
 

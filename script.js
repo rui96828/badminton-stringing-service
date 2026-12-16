@@ -566,10 +566,10 @@ if(localStorage.getItem('fy_reset')!=='20261216'){['fy_account','fy_phone','fy_n
         try {
             const resp = await fetch('/api/orders', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ account: localStorage.getItem('fy_account')||'', orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
+                body: JSON.stringify({ useVoucher: order.hasVoucher, account: localStorage.getItem('fy_account')||'', orderNumber: order.orderNumber, subject: `🏸 穿线预约 ${order.orderNumber} - ${order.name}`, message, rackets: order.rackets.map(r => ({ stringKey: r.stringKey || '' })) }),
             });
             const result = await resp.json();
-            if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。'); if(result.consumptionCount) alert('这是你第 '+result.consumptionCount+' 次消费'+(result.voucherEarned?'，恭喜获得一张穿线券！':'，满8次可兑换一张穿线券'));
+            if (!result.success) throw new Error(result.message || '发送失败，请稍后再试。'); if(result.consumptionCount) alert('这是你第 '+result.consumptionCount+' 次消费'+(result.voucherEarned?'，恭喜获得一张穿线券！':'，再消费 '+(8-result.consumptionCount%8)+' 次可获得一张穿线券')+'\n当前可用穿线券：'+(result.voucherBalance||0)+' 张');
             closeModal(orderReviewModal); showSuccess(order.orderNumber); pendingOrder = null;
         } catch (error) {
             closeModal(orderReviewModal); showError(error.message || '网络连接失败，请检查网络后重试。');
