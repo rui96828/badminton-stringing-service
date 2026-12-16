@@ -394,7 +394,7 @@ app.post('/api/orders', async (req, res) => {
     const accessKey = process.env.WEB3FORMS_ACCESS_KEY || (cfg.integrations && cfg.integrations.web3formsKey) || '';
     if (!accessKey) return res.status(500).json({ success: false, message: '订单发送未配置，请电话联系下单。' });
     try {
-        const resp = await fetch('https://api.web3forms.com/submit', {
+        const resp = const resp=await fetch('https://api.web3forms.com/submit', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ access_key: accessKey, subject, from_name: '羽毛球穿线预约系统', botcheck: '', message }),
             signal: AbortSignal.timeout(15000),
@@ -449,7 +449,7 @@ async function notifyOwnerChat(s,text){
   if(Date.now()-(s.lastNotify||0)<300000)return; s.lastNotify=Date.now();
   const cfg=readConfig(); const key=process.env.WEB3FORMS_ACCESS_KEY||(cfg.integrations&&cfg.integrations.web3formsKey)||'';
   if(!key)return;
-  await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:key,botcheck:'',subject:'💬 顾客新消息 - '+s.name,from_name:'锋羽工作室网站',message:'顾客：'+s.name+'\n电话：'+(s.phone||'')+'\n消息：'+text+'\n\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})});
+  const resp=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_key:key,botcheck:'',subject:'💬 顾客新消息 - '+s.name,from_name:'锋羽工作室网站',message:'顾客：'+s.name+'\n电话：'+(s.phone||'')+'\n消息：'+text+'\n\n去后台回复：https://badminton-stringing-service.onrender.com/admin/chat'})}); console.log('消息提醒邮件结果',resp.status,await resp.text());
  }catch(e){console.error('消息提醒失败',e.message);}
 }
 
