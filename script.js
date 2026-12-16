@@ -78,13 +78,13 @@
     const validators = {
         name: { validate: (v) => v.trim().length >= 2, message: '请输入至少 2 个字的姓名' },
         contact: {
-            validate: (v) => /^1[3-9]\d{9}$/.test(v.trim()),
+            validate: (v) => /^1\d{10}$/.test(v.replace(/\D/g, '')),
             message: '请输入正确的11位手机号码',
         },
         confirmContact: {
             validate: (v) =>
-                /^1[3-9]\d{9}$/.test(v.trim()) &&
-                v.trim() === document.getElementById('contact').value.trim(),
+                /^1\d{10}$/.test(v.replace(/\D/g, '')) &&
+                v.replace(/\D/g, '') === document.getElementById('contact').value.replace(/\D/g, ''),
             message: '两次输入的手机号码不一致，请重新确认',
         },
         racketCount: { validate: (v) => Number.isInteger(Number(v)) && Number(v) >= 1, message: '请选择穿线拍数' },
@@ -255,6 +255,8 @@
         if (!validatePickupInterval()) isValid = false;
         if (!isValid) {
             const firstError = form.querySelector('.error');
+            const msgs = Array.from(form.querySelectorAll('.error-msg, .racket-error')).map(e => e.textContent.trim()).filter(Boolean);
+            if (msgs.length) alert('还不能提交：\n' + msgs.join('\n'));
             if (firstError) { firstError.scrollIntoView({ behavior: 'smooth', block: 'center' }); firstError.focus(); }
             return;
         }
