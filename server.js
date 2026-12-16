@@ -400,10 +400,8 @@ app.post('/api/orders', async (req, res) => {
             signal: AbortSignal.timeout(15000),
         });
         const result = await resp.json().catch(() => ({}));
-        if (!result.success) throw new Error(result.message || '发送失败');
-    } catch (err) {
-        return res.status(502).json({ success: false, message: '订单发送失败，请稍后再试或电话联系。' });
-    }
+        if (!result.success) console.error('订单邮件发送失败，订单仍保存',result.message||resp.status);
+    } catch (err) { console.error('订单邮件发送失败，订单仍保存',err.message); }
 
     processedOrders.add(orderNumber);
     orderRecords.unshift({orderNumber,subject,message,rackets,account:req.body.account||'',time:Date.now()}); if(orderRecords.length>500)orderRecords.length=500; saveCustomerData();
