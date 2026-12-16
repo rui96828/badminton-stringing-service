@@ -1150,8 +1150,11 @@
   const username=panel.querySelector('#fyLoginUser').value.trim(),password=panel.querySelector('#fyLoginPass').value;
   const r=await fetch('/api/customer/account-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
   const d=await r.json();const box=panel.querySelector('#fyLoginResult');
-  if(!r.ok){box.textContent=d.error||'登录失败';return;}localStorage.setItem('fy_account',d.username);localStorage.setItem('fy_phone',d.phone);
+  if(!r.ok){box.textContent=d.error||'登录失败';return;}localStorage.setItem('fy_account',d.username);localStorage.setItem('fy_phone',d.phone);localStorage.setItem('fy_pass',password);localStorage.setItem('fy_name',d.name);
   box.textContent='你好，'+d.name+'\n\n【历史订单 '+d.orders.length+' 条】\n'+(d.orders.map(o=>o.message).join('\n---\n')||'暂无订单')+'\n\n【聊天记录 '+d.chats.length+' 段】\n'+(d.chats.map(c=>c.messages.map(m=>(m.from==='owner'?'店长：':'我：')+m.text).join('\n')).join('\n---\n')||'暂无聊天');
  };
  panel.querySelector('#fyRegisterBtn').onclick=async()=>{const username=panel.querySelector('#fyLoginUser').value.trim(),password=panel.querySelector('#fyLoginPass').value,name=panel.querySelector('#fyLoginName').value.trim(),phone=panel.querySelector('#fyLoginPhone').value.trim();const r=await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,name,phone})});const d=await r.json();panel.querySelector('#fyLoginResult').textContent=r.ok?'注册成功，请点登录。':(d.error||'注册失败');};
 })();
+
+// fy_restore 自动恢复登录
+(async()=>{const u=localStorage.getItem('fy_account'),pw=localStorage.getItem('fy_pass');if(!u||!pw)return;try{let r=await fetch('/api/customer/account-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:pw})});if(!r.ok){await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:pw,name:localStorage.getItem('fy_name')||'顾客',phone:localStorage.getItem('fy_phone')||''})});}}catch(e){}})();
