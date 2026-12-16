@@ -110,6 +110,12 @@ ${error ? `<div class="err">${error}</div>` : ''}
 <button type="submit">登录后台</button></form></body></html>`;
 }
 
+app.get('/admin/login', (req, res) => {
+    if (isAdminAuthed(req)) return res.redirect('/admin');
+    res.set('Cache-Control', 'no-store');
+    return res.type('html; charset=utf-8').send(adminLoginPage(req.query.error ? '用户名或密码不正确，请重新输入。' : ''));
+});
+
 app.post('/admin/login', (req, res) => {
     const { username, password } = req.body || {};
     if (process.env.ADMIN_PASSWORD &&
